@@ -1,0 +1,251 @@
+YOU WEAR — Сыктывкар Underground | Магазин уличной одежды
+
+
+
+.card { background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.2s; }
+.card:hover { border-color: var(--text); }
+.card-img { aspect-ratio: 4/5; background: #17171c; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.card-img img { width: 100%; height: 100%; object-fit: cover; }
+.stock-tag { position: absolute; top: 10px; left: 10px; background: rgba(10,10,11,0.85); border: 1px solid var(--border); font-family: var(--mono); font-size: 10px; padding: 4px 8px; }
+.stock-tag.in { color: var(--green); }
+.stock-tag.pre { color: #f59e0b; }
+.card-body { padding: 16px; }
+.card-title { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+.card-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.card-price { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 14px; display: flex; gap: 8px; align-items: center; }
+.old-price { color: var(--muted); text-decoration: line-through; font-size: 12px; font-weight: 400; }
+.card-btn { width: 100%; padding: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-family: var(--mono); font-size: 12px; cursor: pointer; }
+.card-btn:hover { background: var(--text); color: var(--bg); font-weight: 700; }
+.size-finder { margin-top: 32px; background: var(--surface); border: 1px solid var(--border); padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+@media (max-width: 760px) { .size-finder { grid-template-columns: 1fr; } }
+.slider-group { margin-bottom: 14px; }
+.slider-group label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; margin-bottom: 6px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.size-result-box { background: var(--surface-2); border: 1px solid var(--border); padding: 18px; text-align: center; }
+.rec-size { font-family: 'Oswald', sans-serif; font-size: 46px; color: var(--accent); line-height: 1; margin: 6px 0; }
+.lookbook-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.look-item { position: relative; aspect-ratio: 3/4; background: var(--surface); border: 1px solid var(--border); overflow: hidden; cursor: pointer; }
+.look-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.look-item:hover img { transform: scale(1.05); }
+.look-tag { position: absolute; bottom: 10px; left: 10px; right: 10px; background: rgba(10,10,11,0.85); border: 1px solid var(--border); padding: 6px 10px; font-family: var(--mono); font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+.wall-canvas { position: relative; min-height: 360px; background: radial-gradient(circle at 20% 20%, #18181d 0%, #0d0d10 100%); border: 1px solid var(--border); padding: 28px; overflow: hidden; display: flex; flex-wrap: wrap; gap: 22px 32px; align-items: center; justify-content: center; }
+.wall-bg-11 { position: absolute; font-family: 'Oswald', sans-serif; font-size: 240px; color: rgba(255,255,255,0.03); pointer-events: none; user-select: none; right: 5%; bottom: -30px; }
+.tag-item { position: relative; z-index: 2; padding: 6px 12px; transition: transform 0.2s; user-select: none; }
+.tag-item:hover { transform: scale(1.08) rotate(0deg) !important; z-index: 5; }
+.style-hand { font-family: 'Caveat', cursive; font-size: 30px; color: #f8fafc; transform: rotate(-4deg); }
+.style-stencil { font-family: 'Oswald', sans-serif; font-size: 26px; letter-spacing: 3px; border: 2px solid var(--text); padding: 4px 12px; transform: rotate(2deg); }
+.style-stamp { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--accent); border: 1px dashed var(--accent); transform: rotate(-2deg); }
+.style-glitch { font-family: 'Rubik Glitch', cursive; font-size: 26px; color: #38bdf8; transform: rotate(3deg); }
+.style-gothic { font-family: 'UnifrakturMaguntia', cursive; font-size: 32px; color: #e2e8f0; transform: rotate(-3deg); }
+.style-neon { font-family: 'Oswald', sans-serif; font-size: 28px; color: #facc15; text-shadow: 0 0 12px rgba(250,204,21,0.4); transform: rotate(4deg); }
+.wall-controls { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); padding: 18px; display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; }
+@media (max-width: 820px) { .wall-controls { grid-template-columns: 1fr; } }
+.wall-input, .wall-select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 11px 12px; font-family: var(--mono); font-size: 12px; }
+.wall-mode-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-backdrop.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); width: 100%; max-width: 500px; padding: 24px; position: relative; max-height: 90vh; overflow-y: auto; }
+.modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; color: var(--muted); font-size: 24px; cursor: pointer; }
+.size-pills { display: flex; gap: 6px; margin: 16px 0; flex-wrap: wrap; }
+.size-pill { flex: 1; min-width: 54px; padding: 10px 6px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-family: var(--mono); cursor: pointer; }
+.size-pill.active { background: var(--text); color: var(--bg); font-weight: 700; }
+.size-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-family: var(--mono); font-size: 12px; }
+.size-table th, .size-table td { border: 1px solid var(--border); padding: 8px; text-align: center; }
+.size-table th { background: var(--surface-2); }
+.cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.vhs-box { max-width: 680px; background: #0d0d10; border: 2px solid var(--accent); box-shadow: 0 0 40px var(--accent-glow); }
+.vhs-screen { position: relative; background: #000; border: 1px solid #333; aspect-ratio: 16/9; margin: 14px 0; overflow: hidden; }
+.vhs-screen video { width: 100%; height: 100%; object-fit: contain; }
+.vhs-osd { position: absolute; top: 10px; left: 12px; font-family: var(--mono); font-size: 12px; color: #22c55e; text-shadow: 0 0 6px #000; pointer-events: none; }
+.vhs-tapes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 540px) { .vhs-tapes { grid-template-columns: 1fr; } }
+.tape-btn { text-align: left; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 10px; font-family: var(--mono); font-size: 11px; cursor: pointer; }
+.tape-btn.active { border-color: var(--accent); color: var(--accent); }
+footer { padding: 36px 20px; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+.footer-links a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 2px; }
+.footer-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+
+YW
+
+YOU WEAR
+СЫКТЫВКАР UNDERGROUND
+
+
+
+Звук
+Дроп 01
+Архив
+Wall 11
+
+
+VHS
+X-RAY
+Корзина (0)
+
+
+YOU WEAR / DROP 01 / 11 REGION
+СЫКТЫВКАР UNDERGROUND
+Бренд уличной одежды. Оверсайз-футболки из плотного хлопка (240 и 350 г/м²), уличный архив и оригинальный звук. Доставка по всему миру.
+Смотреть дроп ↓
+Включить кассету ▶
+
+
+
+● LIVE PREVIEW // DROP 01
+01 / AUDIO DECK
+БУМБОКС YW-11
+
+
+STEREO CASSETTE RECORDER // YW-11
+КАССЕТА СНАРУЖИ — НАЖМИ НА НЕЁ, ЧТОБЫ ВСТАВИТЬ
+
+
+
+
+
+
+
+Буйно голова
+SIDE A
+
+
+
+00:00
+
+
+СЫКТЫВКАР UNDERGROUND // MIXTAPE
+
+
+
+⏏ EJECT / ВСТАВИТЬ
+▶ PLAY
+■ STOP
+↻ ПЕРЕВЕРНУТЬ (A/B)
+
+
+
+
+
+Официальный саундтрек дропа на стримингах (Совче):
+
+♪ Яндекс Музыка ↗
+● Spotify ↗
+
+
+02 / КАТАЛОГ // ДОСТАВКА ПО ВСЕМУ МИРУ
+
+ВЕСЬ ДРОП
+Размерная сетка S – 2XL ↗
+
+
+Все (7)
+В наличии
+Под заказ
+
+
+
+
+ИНТЕРАКТИВНЫЙ ПОДБОР
+Узнай свой размер за 5 секунд
+Твой рост: 178 см
+Твой вес: 72 кг
+РЕКОМЕНДУЕМЫЙ РАЗМЕР ДРОПА:
+L
+Свободный крой оверсайз. Размерный ряд от S до 2XL.
+
+03 / УЛИЧНЫЙ АРХИВ
+LOOKBOOK & БЭКСТЕЙДЖ
+04 / СТЕНА ГОРОДА
+WALL 11
+
+11
+
+
+
+
+Маркер (Рукописный)
+Трафарет (Улица)
+Глитч (Неон)
+Готика
+Штамп
+
+Нанести на стену
+Войти для сохранения
+
+
+Режим гостя: примерь свой тег на стене без регистрации.
+
+
+Telegram: @youwear
+VK: Сыктывкар Underground
+Яндекс Музыка
+Spotify
+
+YOU WEAR / СЫКТЫВКАР UNDERGROUND / СЫКТЫВКАР · ДОСТАВКА ПО ВСЕМУ МИРУ © 2026
+×
+В НАЛИЧИИ
+Футболка
+2 500 ₽
+Крой — оверсайз. Материал — 100% хлопок.
+ВЫБЕРИ РАЗМЕР (S – 2XL):
+
+S
+M
+L
+XL
+2XL
+
+Добавить в корзину
+
+×
+FIT GUIDE // S – 2XL
+РАЗМЕРНАЯ СЕТКА (OVERSIZE)
+
+Размер
+	Ширина (см)
+	Длина (см)
+	Рост
+S
+	56
+	70
+	160–170 см
+M
+	59
+	73
+	170–178 см
+L
+	62
+	76
+	178–185 см
+XL
+	65
+	79
+	185–192 см
+2XL
+	68
+	82
+	192+ см / Макс. оверсайз
+
+Крой — свободный оверсайз. Доставка доступна по всему миру. По любым вопросам по замерам пиши в Telegram: @youwear.
+×
+ОФОРМЛЕНИЕ
+ТВОЯ КОРЗИНА
+
+Итого: 0 ₽
+Скопировать заказ и открыть @youwear ↗
+
+
+×
+SECRET ARCHIVE // ACCESS GRANTED (CODE 11)
+VHS-АРХИВ СЫКТЫВКАР UNDERGROUND
+
+PLAY ▶ TAPE 01: НОЧЪ [SP]
+×
+
+
+
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('sw.js').catch(function() {});
+}
