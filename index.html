@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YOU WEAR — Сыктывкар Underground | Магазин уличной одежды</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Oswald:wght@500;700&family=Rubik+Glitch&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0a0a0b;
@@ -46,6 +49,7 @@
       padding: 14px 18px;
       background: var(--surface);
       border: 1px solid var(--border);
+      margin-bottom: 18px;
     }
 
     .nav-links {
@@ -68,14 +72,15 @@
     }
 
     .hero h1 {
-      font-size: clamp(28px, 5vw, 48px);
-      line-height: 1.1;
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1.05;
       margin: 10px 0 14px;
     }
 
     .hero p {
       color: var(--muted);
-      max-width: 720px;
+      max-width: 740px;
       margin-bottom: 18px;
     }
 
@@ -307,266 +312,3 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--surface);
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 500px;
-      padding: 24px;
-      position: relative;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal-close {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 24px;
-      cursor: pointer;
-    }
-    .size-pills { display: flex; gap: 6px; margin: 16px 0; flex-wrap: wrap; }
-    .size-pill {
-      flex: 1;
-      min-width: 54px;
-      padding: 10px 6px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: var(--mono);
-      cursor: pointer;
-    }
-    .size-pill.active { background: var(--text); color: var(--bg); font-weight: 700; }
-
-    .size-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-family: var(--mono); font-size: 12px; }
-    .size-table th, .size-table td { border: 1px solid var(--border); padding: 8px; text-align: center; }
-    .size-table th { background: var(--surface-2); }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-
-    .vhs-box {
-      max-width: 680px;
-      background: #0d0d10;
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 40px var(--accent-glow);
-    }
-    .vhs-screen {
-      position: relative;
-      background: #000;
-      border: 1px solid #333;
-      aspect-ratio: 16/9;
-      margin: 14px 0;
-      overflow: hidden;
-    }
-    .vhs-screen video { width: 100%; height: 100%; object-fit: contain; }
-    .vhs-osd {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #22c55e;
-      text-shadow: 0 0 6px #000;
-      pointer-events: none;
-    }
-    .vhs-tapes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 540px) { .vhs-tapes { grid-template-columns: 1fr; } }
-    .tape-btn {
-      text-align: left;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px;
-      font-family: var(--mono);
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .tape-btn.active { border-color: var(--accent); color: var(--accent); }
-
-    footer { padding: 36px 20px; text-align: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-    .footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
-    .footer-links a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 2px; }
-    .footer-links a:hover { border-color: var(--accent); color: var(--accent); }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="topbar">
-      <div><strong>YW</strong> YOU WEAR — СЫКТЫВКАР UNDERGROUND</div>
-      <nav class="nav-links">
-        <a href="#audio">Звук</a>
-        <a href="#catalog">Дроп 01</a>
-        <a href="#archive">Архив</a>
-        <a href="#wall">Wall 11</a>
-        <a href="#vhs">VHS</a>
-        <a href="#secret">X-RAY</a>
-        <a href="#cart">Корзина (0)</a>
-      </nav>
-    </div>
-
-    <div class="hero">
-      <div>YOU WEAR / DROP 01 / 11 REGION</div>
-      <h1>СЫКТЫВКАР UNDERGROUND</h1>
-      <p>Бренд уличной одежды. Оверсайз-футболки из плотного хлопка (240 и 350 г/м²), уличный архив и оригинальный звук. Доставка по всему миру.</p>
-      <a class="btn" href="#catalog">Смотреть дроп ↓</a>
-      <a class="btn btn-ghost" href="#audio">Включить кассету ▶</a>
-      <div style="margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--green);">● LIVE PREVIEW // DROP 01</div>
-    </div>
-  </header>
-
-  <section id="audio">
-    <div class="section-title">01 / AUDIO DECK — БУМБОКС YW-11 STEREO CASSETTE RECORDER</div>
-    <div class="hero">
-      <p>YW-11 КАССЕТА СНАРУЖИ — НАЖМИ НА НЕЁ, ЧТОБЫ ВСТАВИТЬ • Буйно голова</p>
-      <p>SIDE A 00:00 — СЫКТЫВКАР UNDERGROUND // MIXTAPE</p>
-      <p>⏏ EJECT / ВСТАВИТЬ • ▶ PLAY • ■ STOP • ⇄ ПЕРЕВЕРНУТЬ (A/B)</p>
-      <p>Официальный саундтрек дропа на стримингах (Совче): ♪ Яндекс Музыка ↗ • ● Spotify ↗</p>
-    </div>
-  </section>
-
-  <section id="catalog">
-    <div class="section-title">02 / КАТАЛОГ // ДОСТАВКА ПО ВСЕМУ МИРУ — ВЕСЬ ДРОП</div>
-    <p style="margin-bottom:14px;font-family:var(--mono);font-size:12px;">Размерная сетка S – 2XL ↗ • Все (7) • В наличии • Под заказ</p>
-
-    <div class="card">
-      <div class="card-img">
-        <span class="stock-tag in">В НАЛИЧИИ</span>
-        <img src="/media/look-1.jpg" alt="Футболка Сыктывкар Underground">
-      </div>
-      <div class="card-body">
-        <div class="card-title">Футболка</div>
-        <div class="card-meta">Крой — оверсайз. Материал — 100% хлопок.</div>
-        <div class="card-price">2 500 ₽</div>
-        <div style="font-family:var(--mono);font-size:11px;margin-bottom:10px;">ВЫБЕРИ РАЗМЕР (S – 2XL): S M L XL 2XL</div>
-        <button class="card-btn">Добавить в корзину</button>
-      </div>
-    </div>
-
-    <div class="size-finder">
-      <div>
-        <div class="section-title">ИНТЕРАКТИВНЫЙ ПОДБОР — Узнай свой размер за 5 секунд</div>
-        <div class="slider-group">
-          <label><span>Твой рост:</span><span>178 см</span></label>
-          <input type="range" min="150" max="205" value="178">
-        </div>
-        <div class="slider-group">
-          <label><span>Твой вес:</span><span>72 кг</span></label>
-          <input type="range" min="45" max="130" value="72">
-        </div>
-      </div>
-      <div class="size-result-box">
-        <div style="font-family:var(--mono);font-size:11px;">РЕКОМЕНДУЕМЫЙ РАЗМЕР ДРОПА:</div>
-        <div class="rec-size">L</div>
-        <p style="font-size:12px;color:var(--muted);">Свободный крой оверсайз. Размерный ряд от S до 2XL.</p>
-      </div>
-    </div>
-
-    <div class="hero" style="margin-top:20px;">
-      <div class="section-title">FIT GUIDE // S – 2XL РАЗМЕРНАЯ СЕТКА (OVERSIZE)</div>
-      <table class="size-table">
-        <thead>
-          <tr>
-            <th>Размер</th>
-            <th>Ширина (см)</th>
-            <th>Длина (см)</th>
-            <th>Рост</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>S</td><td>56</td><td>70</td><td>160–170 см</td></tr>
-          <tr><td>M</td><td>59</td><td>73</td><td>170–178 см</td></tr>
-          <tr><td>L</td><td>62</td><td>76</td><td>178–185 см</td></tr>
-          <tr><td>XL</td><td>65</td><td>79</td><td>185–192 см</td></tr>
-          <tr><td>2XL</td><td>68</td><td>82</td><td>192+ см / Макс. оверсайз</td></tr>
-        </tbody>
-      </table>
-      <p style="font-size:12px;color:var(--muted);">Крой — свободный оверсайз. Доставка доступна по всему миру. По любым вопросам по замерам пиши в Telegram: @youwear.</p>
-    </div>
-  </section>
-
-  <section id="archive">
-    <div class="section-title">03 / УЛИЧНЫЙ АРХИВ — LOOKBOOK & БЭКСТЕЙДЖ</div>
-    <div class="lookbook-grid">
-      <div class="look-item">
-        <img src="/media/look-1.jpg" alt="Look 01">
-        <div class="look-tag"><span>LOOK 01</span><span>11</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="wall">
-    <div class="section-title">04 / СТЕНА ГОРОДА — WALL 11</div>
-    <div class="wall-canvas">
-      <div class="wall-bg-11">11</div>
-      <div class="tag-item style-hand">YOU WEAR</div>
-      <div class="tag-item style-stencil">СЫКТЫВКАР</div>
-      <div class="tag-item style-stamp">DROP 01</div>
-    </div>
-    <div class="wall-controls">
-      <input class="wall-input" type="text" placeholder="Нанести на стену">
-      <select class="wall-select">
-        <option>Маркер (Рукописный)</option>
-        <option>Трафарет (Улица)</option>
-        <option>Глитч (Неон)</option>
-        <option>Готика</option>
-        <option>Штамп</option>
-      </select>
-      <button class="btn" type="button">Нанести на стену</button>
-      <button class="btn btn-ghost" type="button">Войти для сохранения</button>
-    </div>
-    <div class="wall-mode-bar">
-      <span>Режим гостя: примерь свой тег на стене без регистрации.</span>
-      <span>© 2026</span>
-    </div>
-  </section>
-
-  <section id="vhs">
-    <div class="section-title">VHS — VHS-АРХИВ СЫКТЫВКАР UNDERGROUND</div>
-    <div class="hero vhs-box">
-      <div class="vhs-screen">
-        <div class="vhs-osd">PLAY ▶ TAPE 01: НОЧЬ [SP]</div>
-      </div>
-      <div class="vhs-tapes">
-        <button class="tape-btn active" type="button">PLAY ▶ TAPE 01: НОЧЬ [SP]</button>
-        <button class="tape-btn" type="button">TAPE 02: ARCHIVE</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="secret">
-    <div class="section-title">SECRET ARCHIVE // ACCESS GRANTED (CODE 11)</div>
-    <div class="hero">
-      <p>Скрытый архив активирован.</p>
-    </div>
-  </section>
-
-  <section id="cart">
-    <div class="section-title">ОФОРМЛЕНИЕ — ТВОЯ КОРЗИНА</div>
-    <div class="hero">
-      <div class="cart-row">
-        <span>Итого:</span>
-        <strong>0 ₽</strong>
-      </div>
-      <div style="margin-top:14px;">
-        <button class="btn" type="button">Скопировать заказ и открыть @youwear ↗</button>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <div class="footer-links">
-      <a href="https://t.me/youwear">Telegram: @youwear</a>
-      <a href="#wall">VK: Сыктывкар Underground</a>
-      <a href="#audio">Яндекс Музыка</a>
-      <a href="#audio">Spotify</a>
-    </div>
-    <div>YOU WEAR / СЫКТЫВКАР UNDERGROUND / СЫКТЫВКАР • ДОСТАВКА ПО ВСЕМУ МИРУ © 2026</div>
-  </footer>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function() {});
-    }
-  </script>
-  <script src="app.js"></script>
-</body>
-</html>
