@@ -507,6 +507,15 @@ const photoList = (p.gallery || [p.img]).map(x => ({ src: x, caption: p.title })
 // клик по главному фото (на тач-устройствах hover-галереи нет) — открыть все фото товара
 img.style.cursor = 'zoom-in';
 img.onclick = () => openPhoto(p.img, p.title, photoList);
+// зум к точке под курсором: наводишь на принт — приближает именно туда
+imgWrap.onmousemove = (ev) => {
+const r = typeof imgWrap.getBoundingClientRect === 'function' ? imgWrap.getBoundingClientRect() : null;
+if (!r || !r.width || !r.height) return;
+const ox = Math.max(0, Math.min(100, Math.round((ev.clientX - r.left) / r.width * 100)));
+const oy = Math.max(0, Math.min(100, Math.round((ev.clientY - r.top) / r.height * 100)));
+img.style.transformOrigin = ox + '% ' + oy + '%';
+};
+imgWrap.onmouseleave = () => { img.style.transformOrigin = '50% 50%'; };
 
 // Галерея 8-9 фото при наведении
 const galleryWrap = el('div', 'card-gallery');
@@ -846,288 +855,7 @@ photoIndex = 0;
 showPhotoAt(photoIndex);
 openModal('photoModal');
 }
-const BASE_TAGS = [
-{ text: '♠ Здесь был Гио Пика', style: 'style-marker' },
-{ text: 'КОМИКРАЙМ', style: 'style-stencil' },
-{ text: 'DRZ PRODUCTION', style: 'style-chrome' },
-{ text: '☮ Underground Rap Clan', style: 'style-vhs' },
-{ text: 'СОВЧЕ', style: 'style-neon' },
-{ text: 'KAPILANA', style: 'style-sticker' },
-{ text: '11 REGION // SYKTYVKAR', style: 'style-wire' },
-{ text: 'БЕЗ ЦЕНЗУРЫ', style: 'style-spray' },
-{ text: 'УЛИЦА 11', style: 'style-xerox' }
-];
-/* ==== Стена: лимиты и защита от спама/поломки ==== */
-const WALL_LIMITS = { textMax: 32, nickMax: 16, total: 36, savedMax: 24, guestMax: 12, cooldownMs: 4000 };
-function cleanWallStyle(s) {
-return WALL_STYLES.indexOf(s) !== -1 ? s : 'style-marker';
-}
-function cleanWallText(s) {
-return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim().slice(0, WALL_LIMITS.textMax);
-}
-function loadSavedTags() {
-let list = [];
-try { list = JSON.parse(localStorage.getItem('yw_wall_tags') || '[]'); } catch (e) { list = []; }
-if (!Array.isArray(list)) list = [];
-return list
-.filter(t => t && typeof t === 'object' && cleanWallText(t.text))
-.map(t => ({ text: cleanWallText(t.text), style: cleanWallStyle(t.style) }))
-.slice(-WALL_LIMITS.savedMax);
-}
-let wallUser = cleanWallText(localStorage.getItem('yw_wall_user') || '').slice(0, WALL_LIMITS.nickMax);
-let savedTags = loadSavedTags();
-let guestTags = [];
-let wallLastAt = 0;
-let wallAlertTimer = null;
-function wallHintBase() {
-return wallUser ? 'Режим резидента: твои теги и рисунки сохраняются на стене.' : 'Стена только для зарегистрированных: войди, чтобы рисовать и писать.';
-}
-function wallAlert(msg) {
-const hint = document.getElementById('wallModeHint');
-if (!hint) return;
-hint.textContent = msg;
-clearTimeout(wallAlertTimer);
-wallAlertTimer = setTimeout(() => { hint.textContent = wallHintBase(); }, 3000);
-}
-function wallTotal() { return BASE_TAGS.length + savedTags.length + guestTags.length; }
-/* Стили стены (должны совпадать с <option> в #wallStyle и CSS-классами .style-*) */
-const WALL_STYLES = [
-'style-marker', 'style-spray', 'style-stencil', 'style-xerox', 'style-chrome',
-'style-vhs', 'style-wire', 'style-sticker', 'style-neon'
-];
-/* У каких стилей бывают подтёки краски — значение = максимум капель */
-const DRIP_STYLES = { 'style-spray': 3 };
-function randomWallStyle() {
-return WALL_STYLES[Math.floor(Math.random() * WALL_STYLES.length)];
-}
-function addDrips(node, style) {
-const max = DRIP_STYLES[style] || 0;
-if (!max) return;
-const count = 1 + Math.floor(Math.random() * max);
-for (let i = 0; i < count; i++) {
-const d = el('i', 'drip');
-d.style.left = (6 + Math.random() * 84).toFixed(1) + '%';
-d.style.height = (10 + Math.random() * 26).toFixed(0) + 'px';
-d.style.animationDuration = (1.6 + Math.random() * 1.4).toFixed(2) + 's';
-node.appendChild(d);
-}
-}
-function renderWall() {
-const canvas = document.getElementById('wallTags');
-if (!canvas) return;
-canvas.innerHTML = '';
-const all = [...BASE_TAGS, ...savedTags, ...guestTags].slice(0, WALL_LIMITS.total);
-all.forEach(t => {
-const st = cleanWallStyle(t.style);
-const node = el('div', 'tag-item ' + st, cleanWallText(t.text));
-addDrips(node, st);
-canvas.appendChild(node);
-});
-updateWallAuthUI();
-renderStickers();
-}
-function addWallTag() {
-if (!wallUser) { wallAlert('Стена только для зарегистрированных: нажми «Войти», чтобы писать и рисовать.'); return; }
-const inp = document.getElementById('wallInput');
-let style = document.getElementById('wallStyle').value;
-const val = cleanWallText(inp.value);
-if (!val) return;
-const now = Date.now();
-if (now - wallLastAt < WALL_LIMITS.cooldownMs) { wallAlert('Слишком быстро — подожди пару секунд.'); return; }
-if (wallTotal() >= WALL_LIMITS.total) { wallAlert('Стена переполнена: максимум ' + WALL_LIMITS.total + ' тегов.'); return; }
-if (style === 'random' || WALL_STYLES.indexOf(style) === -1) style = randomWallStyle();
-if (savedTags.length >= WALL_LIMITS.savedMax) { wallAlert('Лимит твоих тегов: ' + WALL_LIMITS.savedMax + '. Дальше — только после чистки сохранённых.'); return; }
-const room = Math.max(8, WALL_LIMITS.textMax - wallUser.length - 3);
-savedTags.push({ text: val.slice(0, room) + ' [' + wallUser + ']', style });
-try { localStorage.setItem('yw_wall_tags', JSON.stringify(savedTags)); }
-catch (e) { wallAlert('Не удалось сохранить тег: память браузера переполнена.'); }
-wallLastAt = now;
-inp.value = '';
-renderWall();
-}
-function toggleWallAuth() {
-const box = document.getElementById('wallAuthBox');
-if (wallUser) {
-wallUser = '';
-wallEmail = '';
-wallConfirmed = false;
-wallPendingCode = '';
-try {
-localStorage.removeItem('yw_wall_user');
-localStorage.removeItem('yw_wall_email');
-localStorage.removeItem('yw_wall_confirm');
-} catch (e) {}
-if (box) box.style.display = 'none';
-} else if (box) {
-box.style.display = 'grid';
-const nick = document.getElementById('wallNick');
-if (nick && typeof nick.focus === 'function') nick.focus();
-}
-renderWall();
-}
-function updateWallAuthUI() {
-const btn = document.getElementById('wallAuthBtn');
-const hint = document.getElementById('wallModeHint');
-const badge = document.getElementById('wallUserBadge');
-if (!btn) return;
-if (wallUser) {
-btn.textContent = 'Выйти';
-if (hint) hint.textContent = canUploadSticker()
-? 'Резидент: почта подтверждена, рассылка включена — можно загружать свои картинки и гифки.'
-: 'Резидент: рисуешь и пишешь на стене. Свои картинки — после подтверждения почты и согласия на рассылку.';
-if (badge) badge.textContent = 'АВТОРИЗОВАН: ' + wallUser + (wallConfirmed ? ' · ПОЧТА ПОДТВЕРЖДЕНА' : ' · ПОЧТА НЕ ПОДТВЕРЖДЕНА');
-} else {
-btn.textContent = 'Войти';
-if (hint) hint.textContent = 'Стена только для зарегистрированных: войди, чтобы рисовать и писать.';
-if (badge) badge.textContent = '';
-}
-}
-/* ==== Стена: регистрация с подтверждением почты + загрузка своих картинок/гифок ==== */
-const UPLOAD_LIMITS = { maxBytes: 300 * 1024, maxCount: 3, maxSide: 640 };
-let wallEmail = '';
-let wallConfirmed = false;
-let wallMailing = false;
-let wallPendingCode = '';
-let wallStickers = [];
-try { wallEmail = String(localStorage.getItem('yw_wall_email') || '').slice(0, 80); } catch (e) {}
-try { wallConfirmed = localStorage.getItem('yw_wall_confirm') === '1'; } catch (e) {}
-try { wallMailing = localStorage.getItem('yw_wall_mailing') === '1'; } catch (e) {}
-try {
-const rawSt = JSON.parse(localStorage.getItem('yw_wall_stickers') || '[]');
-wallStickers = Array.isArray(rawSt)
-? rawSt.filter(s => s && typeof s.src === 'string' && s.src.indexOf('data:image/') === 0).slice(-UPLOAD_LIMITS.maxCount)
-: [];
-} catch (e) { wallStickers = []; }
-/* примеры-стикеры на стене: ч/б анимированные эмодзи Noto (Google, fonts.gstatic.com/s/e/notoemoji) */
-const BASE_STICKERS = [
-{ src: 'media/wall/owl.gif', x: 70, y: 10, w: 110 },
-{ src: 'media/wall/spade.gif', x: 12, y: 58, w: 84 }
-];
-function saveWallAuth() {
-try {
-localStorage.setItem('yw_wall_email', wallEmail);
-localStorage.setItem('yw_wall_confirm', wallConfirmed ? '1' : '0');
-localStorage.setItem('yw_wall_mailing', wallMailing ? '1' : '0');
-} catch (e) {}
-}
-function wallAuthMsg(text, kind) {
-const node = document.getElementById('wallAuthMsg');
-if (!node) return;
-node.textContent = text || '';
-node.className = 'code-msg' + (kind ? ' ' + kind : '');
-}
-function wallRegister() {
-const nickInp = document.getElementById('wallNick');
-const emailInp = document.getElementById('wallEmail');
-const mailInp = document.getElementById('wallMailing');
-const nick = cleanWallText(nickInp ? nickInp.value : '').slice(0, WALL_LIMITS.nickMax);
-const email = String(emailInp ? emailInp.value : '').trim().toLowerCase().slice(0, 80);
-if (!nick) { wallAuthMsg('Введи ник или @telegram.', 'bad'); return; }
-if (!/^[^@\s]+@[^@\s]+\.[a-zа-я]{2,}$/i.test(email)) { wallAuthMsg('Нужен корректный email.', 'bad'); return; }
-wallUser = nick;
-wallEmail = email;
-wallMailing = !!(mailInp && mailInp.checked);
-wallConfirmed = false;
-wallPendingCode = String(Math.floor(1000 + Math.random() * 9000));
-saveWallAuth();
-try { localStorage.setItem('yw_wall_user', wallUser); } catch (e) {}
-const row = document.getElementById('wallCodeRow');
-if (row) row.style.display = 'flex';
-wallAuthMsg('Код отправлен на ' + email + '. Демо-режим (без сервера): код ' + wallPendingCode + '.', 'ok');
-renderWall();
-}
-function wallConfirmCode() {
-const inp = document.getElementById('wallCode');
-const code = String(inp ? inp.value : '').trim();
-if (!wallUser) { wallAuthMsg('Сначала зарегистрируйся.', 'bad'); return; }
-if (!wallPendingCode) { wallAuthMsg('Код не запрашивался — нажми «Зарегистрироваться».', 'bad'); return; }
-if (code !== wallPendingCode) { wallAuthMsg('Неверный код из письма.', 'bad'); return; }
-wallConfirmed = true;
-wallPendingCode = '';
-saveWallAuth();
-wallAuthMsg('Почта подтверждена.' + (wallMailing ? ' Рассылка включена — можно загружать свои картинки и гифки.' : ' Чтобы загружать картинки, отметь согласие на рассылку.'), 'ok');
-renderWall();
-}
-function canUploadSticker() {
-return !!(wallUser && wallConfirmed && wallMailing);
-}
-function uploadMsg(text, kind) {
-const node = document.getElementById('wallUploadMsg');
-if (!node) return;
-node.textContent = text || '';
-node.className = 'code-msg' + (kind ? ' ' + kind : '');
-}
-function sniffImageType(bytes) {
-if (!bytes || bytes.length < 4) return '';
-if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return 'image/png';
-if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return 'image/gif';
-if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return 'image/jpeg';
-return '';
-}
-function renderStickers() {
-const layer = document.getElementById('wallStickers');
-if (!layer) return;
-layer.innerHTML = '';
-const all = [...BASE_STICKERS, ...wallStickers];
-all.forEach(s => {
-const img = el('img', 'wall-sticker');
-img.src = s.src;
-img.alt = 'Стикер на стене';
-img.loading = 'lazy';
-img.decoding = 'async';
-img.style.left = s.x + '%';
-img.style.top = s.y + '%';
-img.style.width = (s.w || 80) + 'px';
-layer.appendChild(img);
-});
-}
-function handleWallUpload(input) {
-if (!canUploadSticker()) {
-uploadMsg('Загрузка картинок — только после подтверждения почты и согласия на рассылку.', 'bad');
-if (input) input.value = '';
-return;
-}
-const file = input && input.files && input.files[0];
-if (!file) return;
-if (file.size > UPLOAD_LIMITS.maxBytes) { uploadMsg('Файл больше 300 КБ — уменьши картинку.', 'bad'); input.value = ''; return; }
-if (wallStickers.length >= UPLOAD_LIMITS.maxCount) { uploadMsg('Лимит: не больше ' + UPLOAD_LIMITS.maxCount + ' своих картинок.', 'bad'); input.value = ''; return; }
-if (typeof FileReader === 'undefined') { uploadMsg('Браузер не поддерживает загрузку файлов.', 'bad'); return; }
-const reader = new FileReader();
-reader.onload = () => {
-const dataUrl = String(reader.result || '');
-const m = /^data:image\/(png|gif|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
-if (!m) { uploadMsg('Только PNG, GIF или JPEG (SVG и скрипты запрещены).', 'bad'); input.value = ''; return; }
-let head = '';
-try { head = atob(m[2].slice(0, 12)); } catch (e) { head = ''; }
-const bytes = [];
-for (let i = 0; i < head.length; i++) bytes.push(head.charCodeAt(i));
-if (!sniffImageType(bytes)) { uploadMsg('Файл не похож на картинку.', 'bad'); input.value = ''; return; }
-const img = new Image();
-img.onload = () => {
-if (img.width > UPLOAD_LIMITS.maxSide || img.height > UPLOAD_LIMITS.maxSide) {
-uploadMsg('Картинка слишком большая (до ' + UPLOAD_LIMITS.maxSide + ' px по стороне).', 'bad');
-input.value = '';
-return;
-}
-wallStickers.push({
-src: dataUrl,
-x: 12 + Math.round(Math.random() * 70),
-y: 10 + Math.round(Math.random() * 60),
-w: Math.min(160, Math.max(64, img.width))
-});
-try { localStorage.setItem('yw_wall_stickers', JSON.stringify(wallStickers.slice(-UPLOAD_LIMITS.maxCount))); }
-catch (e) { uploadMsg('Не удалось сохранить: память браузера переполнена.', 'bad'); }
-uploadMsg('Картинка добавлена на стену.', 'ok');
-input.value = '';
-renderStickers();
-};
-img.onerror = () => { uploadMsg('Файл повреждён или это не картинка.', 'bad'); input.value = ''; };
-img.src = dataUrl;
-};
-reader.onerror = () => uploadMsg('Не удалось прочитать файл.', 'bad');
-reader.readAsDataURL(file);
-}
-/* ==== Стена: рисование баллоном/маркером (только после входа) ==== */
+/* ==== Стена: только кирпич + рисование баллоном/маркером (без регистрации, тегов и гифок) ==== */
 const PAINT_LIMITS = { strokes: 60, points: 260 };
 let wallStrokes = [];
 let brushColor = '#f4f4f6';
@@ -1199,11 +927,9 @@ const n = +v;
 if (isFinite(n)) brushSize = Math.min(46, Math.max(4, Math.round(n)));
 }
 function clearWallPaint() {
-if (!wallUser) { wallAlert('Рисовать и стирать можно только после входа.'); return; }
 wallStrokes = [];
 savePaint();
 renderPaint();
-wallAlert('Твои рисунки со стены убраны.');
 }
 function initWallPaint() {
 const cv = document.getElementById('wallPaint');
@@ -1211,7 +937,6 @@ if (!cv || typeof cv.getContext !== 'function' || typeof cv.addEventListener !==
 sizePaintCanvas();
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', sizePaintCanvas);
 cv.addEventListener('pointerdown', (ev) => {
-if (!wallUser) { wallAlert('Стена только для зарегистрированных: войди, чтобы рисовать.'); return; }
 if (typeof ev.preventDefault === 'function') ev.preventDefault();
 if (cv.setPointerCapture && ev.pointerId !== undefined) { try { cv.setPointerCapture(ev.pointerId); } catch (e) {} }
 painting = true;
@@ -1486,13 +1211,189 @@ const found = items.findIndex(x => x.kind === it.kind && x.label === it.label);
 if (found >= 0) currentFileIndex = found;
 const box = document.getElementById('filesBox');
 if (box) box.open = false;                 // список сворачивается — строки не дрожат под курсором
-const tv = document.getElementById('tv');
-if (tv && typeof tv.scrollIntoView === 'function') tv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+if (it.kind === 'vhs') insertVhsTape(it.tape);   // кассета вставляется в видак, а играет плавающий FUNAI
+tvFloatOpen(it);                                  // FUNAI «срывается» к тебе плавающим плеером (как бобинник)
 const n = currentFileIndex >= 0 ? (currentFileIndex + 1) + '/' + items.length + ' · ' : '';
-if (it.kind === 'vhs') { insertVhsTape(it.tape); playVhs(); }
-else if (it.kind === 'efir') { tvPlayEfir(); }
-else { tvShowPhoto(it.src, 'АРХИВ ' + n); }
 if (n) vhsStatus('ФАЙЛ ' + n + ' — ЛИСТАЙ СТРЕЛКАМИ ← →');
+}
+/* ==== Плавающий плеер FUNAI: едет за тобой, как бобинник; можно перетащить и закрепить ==== */
+let tvFloatCurrent = null;
+function tvFloatEl() { return document.getElementById('tvFloat'); }
+function tvFloatPlayBtnUI(on) {
+const b = document.getElementById('tvFloatPlayBtn');
+if (b) b.textContent = on ? '❚❚' : '▶';
+}
+function tvFloatOpen(it) {
+const box = tvFloatEl();
+if (!box || !it) return;
+tvFloatCurrent = it;
+box.hidden = false;
+const screen = document.getElementById('tvFloatScreen');
+const video = document.getElementById('tvFloatVideo');
+const photo = document.getElementById('tvFloatPhoto');
+const osd = document.getElementById('tvFloatOsd');
+const title = document.getElementById('tvFloatTitle');
+const st = document.getElementById('tvFloatStatic');
+if (title) title.textContent = it.label || '';
+const total = buildFileList().length;
+const n = currentFileIndex >= 0 ? (currentFileIndex + 1) + '/' + total : '';
+if (!screen) return;
+if (it.kind === 'photo') {
+if (video && typeof video.pause === 'function') video.pause();
+screen.classList.remove('noise-mode');
+screen.classList.add('photo-mode');
+screen.removeAttribute('data-playing');
+if (photo) photo.src = it.src;
+if (st) st.classList.remove('active');
+if (osd) osd.textContent = 'АРХИВ ' + n;
+tvFloatPlayBtnUI(false);
+return;
+}
+screen.classList.remove('photo-mode', 'noise-mode');
+screen.setAttribute('data-playing', 'true');
+if (st) st.classList.remove('active');
+if (video) {
+const src = it.kind === 'vhs' ? (it.tape && it.tape.src) : it.src;
+if (src && video.src !== src) video.src = src;
+video.muted = soundMuted;
+video.loop = false;
+if (typeof video.play === 'function') { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
+}
+if (osd) osd.textContent = it.kind === 'vhs'
+? 'PLAY ▶ ' + String((it.tape && it.tape.title) || '').toUpperCase()
+: 'ЭФИР // YOU WEAR';
+tvFloatPlayBtnUI(true);
+}
+function tvFloatTogglePlay() {
+const video = document.getElementById('tvFloatVideo');
+if (!video) return;
+if (video.paused === false) { if (typeof video.pause === 'function') video.pause(); tvFloatPlayBtnUI(false); return; }
+if (tvFloatCurrent && tvFloatCurrent.kind === 'photo') return;
+const p = typeof video.play === 'function' ? video.play() : null;
+if (p && p.catch) p.catch(() => {});
+tvFloatPlayBtnUI(true);
+}
+function tvFloatStop() {
+const video = document.getElementById('tvFloatVideo');
+if (video && typeof video.pause === 'function') video.pause();
+const screen = document.getElementById('tvFloatScreen');
+if (screen) {
+screen.removeAttribute('data-playing');
+screen.classList.remove('photo-mode');
+screen.classList.add('noise-mode');
+}
+const st = document.getElementById('tvFloatStatic');
+if (st) st.classList.add('active');
+const osd = document.getElementById('tvFloatOsd');
+if (osd) osd.textContent = 'STOP ■';
+tvFloatPlayBtnUI(false);
+}
+function tvFloatStep(delta) { stepFile(delta); }
+function closeTvFloat() {
+const video = document.getElementById('tvFloatVideo');
+if (video && typeof video.pause === 'function') video.pause();
+const box = tvFloatEl();
+if (box) box.hidden = true;
+}
+function toggleTvFloat() {
+const box = tvFloatEl();
+if (!box) return;
+const collapsed = box.classList.toggle('collapsed');
+const btn = document.getElementById('tvFloatMinBtn');
+if (btn) btn.textContent = collapsed ? '▴' : '▾';
+try { localStorage.setItem('yw_tvfloat_min', collapsed ? '1' : '0'); } catch (e) {}
+}
+let tvFloatDrag = null;
+function tvFloatSavedPos() {
+try {
+const raw = JSON.parse(localStorage.getItem('yw_tvfloat_pos') || 'null');
+if (raw && typeof raw.x === 'number' && typeof raw.y === 'number') return raw;
+} catch (e) {}
+return null;
+}
+function applyTvFloatPos() {
+const box = tvFloatEl();
+if (!box) return;
+const pos = tvFloatSavedPos();
+if (pos) {
+box.classList.add('pinned');
+box.style.position = 'absolute';
+box.style.right = 'auto';
+box.style.left = Math.max(0, Math.round(pos.x)) + 'px';
+box.style.top = Math.max(0, Math.round(pos.y)) + 'px';
+box.title = 'Нажми, чтобы плеер снова ездил с тобой';
+} else {
+box.classList.remove('pinned', 'dragging');
+box.style.position = '';
+box.style.left = '';
+box.style.top = '';
+box.style.right = '';
+box.title = 'Перетащи плеер в любое место — он там останется';
+}
+}
+function initTvFloat() {
+try {
+if (localStorage.getItem('yw_tvfloat_min') === '1') {
+const box = tvFloatEl();
+if (box) box.classList.add('collapsed');
+const btn = document.getElementById('tvFloatMinBtn');
+if (btn) btn.textContent = '▴';
+}
+} catch (e) {}
+applyTvFloatPos();
+}
+function initTvFloatDrag() {
+const box = tvFloatEl();
+if (!box || typeof box.addEventListener !== 'function') return;
+box.addEventListener('pointerdown', (ev) => {
+let node = ev.target;
+while (node && node !== box) {
+const tg = node.tagName ? String(node.tagName).toLowerCase() : '';
+if (tg === 'button' || tg === 'video') return;     // кнопки и видео — не перетаскивание
+node = node.parentNode;
+}
+if (typeof ev.button === 'number' && ev.button !== 0) return;
+const r = box.getBoundingClientRect ? box.getBoundingClientRect() : { left: 0, top: 0 };
+tvFloatDrag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, startX: ev.clientX, startY: ev.clientY, moved: false };
+if (box.setPointerCapture && ev.pointerId !== undefined) { try { box.setPointerCapture(ev.pointerId); } catch (e) {} }
+});
+box.addEventListener('pointermove', (ev) => {
+if (!tvFloatDrag) return;
+const dist = Math.abs(ev.clientX - tvFloatDrag.startX) + Math.abs(ev.clientY - tvFloatDrag.startY);
+if (!tvFloatDrag.moved && dist < 5) return;
+tvFloatDrag.moved = true;
+box.classList.add('dragging');
+box.classList.remove('pinned');
+box.style.position = 'fixed';
+box.style.right = 'auto';
+const vw = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1024;
+const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 768;
+box.style.left = Math.max(0, Math.min(vw - 60, ev.clientX - tvFloatDrag.dx)) + 'px';
+box.style.top = Math.max(0, Math.min(vh - 40, ev.clientY - tvFloatDrag.dy)) + 'px';
+});
+const endDrag = () => {
+if (!tvFloatDrag) return;
+const moved = tvFloatDrag.moved;
+tvFloatDrag = null;
+box.classList.remove('dragging');
+if (moved) {
+const r = box.getBoundingClientRect ? box.getBoundingClientRect() : { left: 0, top: 0 };
+const sx = typeof window !== 'undefined' && window.scrollX ? window.scrollX : 0;
+const sy = typeof window !== 'undefined' && window.scrollY ? window.scrollY : 0;
+const x = Math.round(r.left + sx), y = Math.round(r.top + sy);
+box.classList.add('pinned');
+box.style.position = 'absolute';
+box.style.right = 'auto';
+box.style.left = x + 'px';
+box.style.top = y + 'px';
+try { localStorage.setItem('yw_tvfloat_pos', JSON.stringify({ x, y })); } catch (e) {}
+} else if (box.classList.contains('pinned')) {
+try { localStorage.removeItem('yw_tvfloat_pos'); } catch (e) {}
+applyTvFloatPos();                              // клик по закреплённому плееру — вернуть «к себе»
+}
+};
+box.addEventListener('pointerup', endDrag);
+box.addEventListener('pointercancel', endDrag);
 }
 function initFileKeys() {
 if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
@@ -1512,20 +1413,46 @@ if (!secretUnlocked || currentFileIndex < 0) return;
 if (ev.key === 'ArrowRight') { if (typeof ev.preventDefault === 'function') ev.preventDefault(); stepFile(1); }
 else if (ev.key === 'ArrowLeft') { if (typeof ev.preventDefault === 'function') ev.preventDefault(); stepFile(-1); }
 });
-// свайп по фото на телефоне
+// свайпы в лайтбоксе (как в нативной галерее): ←/→ — листать, ↑ — закрыть (↓ — тоже закрыть)
+const lbStage = document.getElementById('lightboxStage');
 const lbImg = document.getElementById('lightboxImg');
-if (lbImg && typeof lbImg.addEventListener === 'function') {
+if (lbStage && typeof lbStage.addEventListener === 'function') {
 let sx = 0, sy = 0;
-lbImg.addEventListener('touchstart', (ev) => {
+const lbReset = () => {
+if (lbImg && lbImg.style) { lbImg.style.transform = ''; lbImg.style.opacity = ''; }
+};
+lbStage.addEventListener('touchstart', (ev) => {
 const p = ev.touches && ev.touches[0];
-if (p) { sx = p.clientX; sy = p.clientY; }
-});
-lbImg.addEventListener('touchend', (ev) => {
-const p = ev.changedTouches && ev.changedTouches[0];
 if (!p) return;
+sx = p.clientX; sy = p.clientY;
+lbReset();
+}, { passive: true });
+lbStage.addEventListener('touchmove', (ev) => {
+const p = ev.touches && ev.touches[0];
+if (!p || !lbImg || !lbImg.style) return;
 const dx = p.clientX - sx, dy = p.clientY - sy;
-if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepPhoto(dx < 0 ? 1 : -1);
-});
+if (Math.abs(dx) > Math.abs(dy)) {
+lbImg.style.transform = 'translateX(' + Math.round(dx * 0.35) + 'px)';
+lbImg.style.opacity = '0.85';
+} else {
+const d = dy < 0 ? dy : dy * 0.5;                       // вниз — с сопротивлением
+const sc = (1 - Math.min(0.16, Math.abs(d) / 900)).toFixed(3);
+lbImg.style.transform = 'translateY(' + Math.round(d) + 'px) scale(' + sc + ')';
+lbImg.style.opacity = String(Math.max(0.25, 1 - Math.abs(d) / 320));
+}
+}, { passive: true });
+lbStage.addEventListener('touchend', (ev) => {
+const p = ev.changedTouches && ev.changedTouches[0];
+lbReset();
+if (!p) return;
+const tx = p.clientX - sx, ty = p.clientY - sy;
+if (Math.abs(ty) > Math.abs(tx)) {
+if (ty < -60 || ty > 90) { closeModal('photoModal'); return; }   // свайп вверх/вниз — закрыть
+} else if (Math.abs(tx) > 40) {
+stepPhoto(tx < 0 ? 1 : -1);                                       // свайп влево/вправо — листать
+}
+}, { passive: true });
+lbStage.addEventListener('touchcancel', lbReset, { passive: true });
 }
 }
 function toggleTV() {
@@ -1634,10 +1561,11 @@ renderLookbook();
 renderEvents();
 initSecret();
 initFileKeys();
-renderWall();
 initWallPaint();
 initReelDeck();
 initReelDrag();
+initTvFloat();
+initTvFloatDrag();
 applyMute();
 updateCartCount();
 updateDeckUI();

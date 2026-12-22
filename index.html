@@ -156,15 +156,11 @@
       aspect-ratio: 4/5; background: #17171c; position: relative;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
-    .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card-gallery {
-      position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 2px; background: #000; opacity: 0; transition: opacity 0.3s; z-index: 2;
-      pointer-events: none;
-    }
-    .card-gallery img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: opacity 0.2s; }
-    .card-gallery img:hover { opacity: 1; }
-    .card:hover .card-gallery { opacity: 1; pointer-events: auto; }
+    /* фото товара заполняет блок; при наведении — зум, чтобы принт было видно ближе */
+    .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; will-change: transform; }
+    .card-img:hover img { transform: scale(1.55); }
+    /* сетка 3×3 на карточке отключена — все 9 фото листаются в лайтбоксе (клик по фото) */
+    .card-gallery { display: none; }
     .stock-tag {
       position: absolute; top: 10px; left: 10px;
       background: rgba(10,10,11,0.85); border: 1px solid var(--border);
@@ -781,19 +777,68 @@
   .reel-btn { min-width: 30px; min-height: 30px; padding: 4px; font-size: 8px; }
 }
 
-    /* ===== Лайтбокс: листание фото внутри категории ===== */
-    .lightbox-stage { position: relative; display: flex; align-items: center; justify-content: center; }
+    /* ===== Лайтбокс: на весь экран, как в галерее телефона (свайп ←/→ листает, ↑/↓ закрывает) ===== */
+    #photoModalOverlay { padding: 0; }
+    #photoModalOverlay .modal.lightbox {
+      width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+      padding: 10px 8px 16px; border: none; background: rgba(6,6,8,0.97);
+      display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+    }
+    .lightbox-stage {
+      position: relative; flex: 1 1 auto; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: none;
+    }
+    #lightboxImg {
+      max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;
+      border: 1px solid var(--border); user-select: none; -webkit-user-drag: none;
+      transition: transform 0.18s ease, opacity 0.18s ease; will-change: transform;
+    }
     .lightbox-nav {
       position: absolute; top: 50%; transform: translateY(-50%);
       width: 40px; height: 56px; display: flex; align-items: center; justify-content: center;
       background: rgba(10,10,11,0.72); color: var(--text); border: 1px solid var(--border);
       font-size: 26px; line-height: 1; cursor: pointer; user-select: none;
-      transition: color 0.15s ease, border-color 0.15s ease;
+      transition: color 0.15s ease, border-color 0.15s ease; z-index: 2;
     }
     .lightbox-nav:hover { color: var(--accent); border-color: var(--accent); }
     .lightbox-nav.prev { left: 4px; }
     .lightbox-nav.next { right: 4px; }
+    .lightbox-hint {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      letter-spacing: 1px; margin-top: 6px; text-align: center;
+    }
+    @media (hover: hover) { .lightbox-hint { display: none; } }
     @media (max-width: 540px) { .lightbox-nav { width: 34px; height: 46px; font-size: 22px; } }
+
+    /* ===== Плавающий плеер FUNAI (как бобинник, но крупнее): открывается из «Архива файлов» ===== */
+    .tv-float {
+      position: fixed; top: 12px; right: 12px; width: 248px; z-index: 900;
+      background: linear-gradient(180deg, #2c2c31 0%, #16161a 100%);
+      border: 2px solid #000; border-radius: 12px; padding: 8px;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.07);
+      touch-action: none; cursor: grab;
+    }
+    .tv-float[hidden] { display: none; }
+    .tv-float.dragging { cursor: grabbing; opacity: 0.94; }
+    .tv-float.pinned { cursor: pointer; box-shadow: 0 0 0 1px rgba(34,197,94,0.55), 0 14px 32px rgba(0,0,0,0.7); }
+    .tv-float-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .tv-float-brand { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 2px; color: #ececf0; }
+    .tv-float-title {
+      font-family: var(--mono); font-size: 8px; color: #9aa0ad; flex: 1 1 auto;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tv-float .tv-screen { border-radius: 12px / 10px; box-shadow: inset 0 0 26px rgba(0,0,0,0.95), 0 0 0 4px #141418, 0 0 0 6px #08080a; }
+    .tv-float .vhs-osd { font-size: 9px; }
+    .tv-float-btns { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+    .tv-float-btns .reel-btn { flex: 1 1 auto; min-height: 28px; }
+    .tv-float.collapsed .tv-float-screen,
+    .tv-float.collapsed .tv-float-btns { display: none; }
+    .tv-float.collapsed { width: auto; padding: 6px 8px; }
+    .tv-float.collapsed .tv-float-title { max-width: 110px; }
+    @media (max-width: 540px) {
+      .tv-float { top: auto; bottom: 10px; right: 8px; width: 210px; }
+    }
 
     /* ===== Мобильная версия (телефоны) ===== */
     .file-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -1009,6 +1054,28 @@
     </div>
   </div>
   <p class="tv-hint" data-i18n="tv.hint">Видеодвойка работает только с видеокассетами: кнопка «⏭ КАНАЛ» переключает кассету (она вставляется в видак, название видно на дисплее), потом жми ▶ PLAY. Без кассеты на экране — белый шум (эфир можно включить из «Архива файлов» внизу страницы).</p>
+  <!-- Плавающий плеер FUNAI: выезжает, когда выбираешь файл в «Архиве файлов» (едет за тобой, как бобинник) -->
+  <div class="tv-float" id="tvFloat" hidden>
+    <div class="tv-float-top">
+      <span class="tv-float-brand">FUNAI</span>
+      <span class="tv-float-title" id="tvFloatTitle">—</span>
+      <button class="vcr-btn reel-btn" id="tvFloatMinBtn" onclick="toggleTvFloat()" title="Свернуть / развернуть" aria-label="Свернуть / развернуть">▾</button>
+    </div>
+    <div class="tv-screen" id="tvFloatScreen">
+      <div class="tv-static" id="tvFloatStatic"></div>
+      <video id="tvFloatVideo" playsinline></video>
+      <img id="tvFloatPhoto" class="tv-photo" alt="">
+      <div class="vhs-osd" id="tvFloatOsd">FUNAI</div>
+      <div class="tv-scan"></div>
+    </div>
+    <div class="tv-float-btns">
+      <button class="vcr-btn reel-btn" onclick="tvFloatStep(-1)" title="Предыдущий файл" aria-label="Предыдущий файл">‹</button>
+      <button class="vcr-btn reel-btn" id="tvFloatPlayBtn" onclick="tvFloatTogglePlay()" title="Play / пауза" aria-label="Play / пауза">▶</button>
+      <button class="vcr-btn reel-btn" onclick="tvFloatStop()" title="Стоп" aria-label="Стоп">■</button>
+      <button class="vcr-btn reel-btn" onclick="tvFloatStep(1)" title="Следующий файл" aria-label="Следующий файл">›</button>
+      <button class="vcr-btn reel-btn" onclick="closeTvFloat()" title="Закрыть плеер" aria-label="Закрыть плеер">✕</button>
+    </div>
+  </div>
 </section><section id="audio" hidden>
   <div class="section-title" data-i18n="sec.audio">06 / БОБИННИК YW-11 — ПЛЁНКА A/B</div>
   <div class="reel-deck" id="reelDeck" hidden>
@@ -1066,27 +1133,7 @@
 <section id="wall">
   <div class="section-title" data-i18n="sec.wall">07 / СТЕНА ГОРОДА — WALL 11</div>
   <div class="wall-canvas brick" id="wallCanvas">
-    <div class="wall-bg-11">11</div>
     <canvas class="wall-paint" id="wallPaint" aria-label="Кирпичная стена: рисуй баллоном или маркером"></canvas>
-    <div class="wall-stickers" id="wallStickers"></div>
-    <div class="wall-tags" id="wallTags"></div>
-  </div>
-  <div class="wall-controls">
-    <input class="wall-input" id="wallInput" type="text" placeholder="Нанести на стену" data-i18n-ph="wall.placeholder" maxlength="32">
-    <select class="wall-select" id="wallStyle">
-      <option value="random">Случайный стиль (микс)</option>
-      <option value="style-marker">Маркер YW</option>
-      <option value="style-spray">Баллон (распыл)</option>
-      <option value="style-stencil">Трафарет 11</option>
-      <option value="style-xerox">Ксерокс</option>
-      <option value="style-chrome">Хром 2000</option>
-      <option value="style-vhs">VHS-запись</option>
-      <option value="style-wire">Колючка</option>
-      <option value="style-sticker">Наклейка</option>
-      <option value="style-neon">Неон</option>
-    </select>
-    <button class="btn" onclick="addWallTag()" style="width:auto;padding:11px 16px;" data-i18n="wall.apply">Нанести</button>
-    <button class="btn btn-ghost" onclick="toggleWallAuth()" id="wallAuthBtn" style="width:auto;padding:11px 16px;">Войти</button>
   </div>
   <div class="wall-paint-bar">
     <span class="wall-bar-label">БАЛЛОН / МАРКЕР:</span>
@@ -1101,28 +1148,6 @@
     </span>
     <label class="wall-bar-range">ТОЛЩИНА <input type="range" id="brushSize" min="4" max="46" value="16" oninput="setBrushSize(this.value)"></label>
     <button class="btn btn-ghost" onclick="clearWallPaint()" style="width:auto;padding:8px 12px;font-size:11px;" data-i18n="wall.clear">Очистить мои рисунки</button>
-  </div>
-  <div class="wall-upload-bar">
-    <label class="wall-bar-label" for="wallFile" data-i18n="wall.upload">СВОЯ КАРТИНКА / ГИФКА:</label>
-    <input type="file" id="wallFile" class="wall-file" accept="image/png,image/gif,image/jpeg" onchange="handleWallUpload(this)">
-    <span id="wallUploadMsg" class="code-msg"></span>
-  </div>
-  <div class="wall-auth" id="wallAuthBox" style="display:none;">
-    <div class="wall-auth-row">
-      <input class="wall-input" id="wallNick" type="text" maxlength="16" placeholder="Ник или @telegram">
-      <input class="wall-input" id="wallEmail" type="email" maxlength="80" placeholder="Email">
-      <label class="pro-toggle"><input type="checkbox" id="wallMailing"> <span>Согласен на рассылку YOU WEAR</span></label>
-      <button class="btn" onclick="wallRegister()" style="width:auto;padding:11px 16px;">Зарегистрироваться</button>
-    </div>
-    <div class="wall-auth-row" id="wallCodeRow" style="display:none;">
-      <input class="wall-input code-input" id="wallCode" type="text" inputmode="numeric" maxlength="4" placeholder="Код">
-      <button class="btn btn-ghost" onclick="wallConfirmCode()" style="width:auto;padding:11px 16px;">Подтвердить почту</button>
-      <span id="wallAuthMsg" class="code-msg"></span>
-    </div>
-  </div>
-  <div class="wall-mode-bar">
-    <span id="wallModeHint">Стена только для зарегистрированных: войди, чтобы рисовать и писать.</span>
-    <span id="wallUserBadge"></span>
   </div>
   <!-- фон стены: фото «Flemish bond wall, Harlow Museum» — Acabashi, Wikimedia Commons, CC BY-SA 4.0 -->
   <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:8px;">Фон стены: фото Acabashi (Wikimedia Commons, CC BY-SA 4.0).</p>
@@ -1191,14 +1216,15 @@
 
 <!-- Модалка фото -->
 <div class="modal-backdrop" id="photoModalOverlay" onclick="closeModal('photoModal')">
-  <div class="modal" onclick="event.stopPropagation()" style="text-align:center;">
+  <div class="modal lightbox" onclick="event.stopPropagation()" style="text-align:center;">
     <button class="modal-close" aria-label="Закрыть" onclick="closeModal('photoModal')">✕</button>
-    <div class="lightbox-stage">
+    <div class="lightbox-stage" id="lightboxStage">
       <button class="lightbox-nav prev" id="lightboxPrev" onclick="stepPhoto(-1)" aria-label="Предыдущее фото" title="Предыдущее фото (←)">‹</button>
-      <img id="lightboxImg" src="" alt="" style="max-width:100%;max-height:60vh;border:1px solid var(--border);">
+      <img id="lightboxImg" src="" alt="" draggable="false">
       <button class="lightbox-nav next" id="lightboxNext" onclick="stepPhoto(1)" aria-label="Следующее фото" title="Следующее фото (→)">›</button>
     </div>
     <div id="lightboxCaption" style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px;"></div>
+    <div class="lightbox-hint">свайп ← → листает · свайп ↑ закрывает</div>
   </div>
 </div>
 
