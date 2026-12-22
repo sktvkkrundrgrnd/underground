@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="96" fill="#0a0a0b"/>
+  <rect x="52" y="52" width="408" height="408" rx="28" fill="none" stroke="#55555d" stroke-width="6" stroke-dasharray="18 14"/>
+  <text x="256" y="232" text-anchor="middle" font-family="Oswald, Arial, Helvetica, sans-serif" font-weight="700" font-size="84" fill="#f4f4f6" letter-spacing="2">СЫКТЫВКАР</text>
+  <rect x="88" y="262" width="336" height="84" fill="#ef4444"/>
+  <text x="256" y="320" text-anchor="middle" font-family="Oswald, Arial, Helvetica, sans-serif" font-weight="700" font-size="50" fill="#ffffff" letter-spacing="1">UNDERGROUND</text>
+  <text x="256" y="410" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="30" fill="#9ca3af" letter-spacing="6">YOU WEAR</text>
+</svg>
