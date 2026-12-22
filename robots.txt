@@ -4,5 +4,5 @@ Disallow: /_tools/
 Disallow: /CONTEXT.md
 Disallow: /DEPLOY.md
 
-Sitemap: https://underground11.ru/sitemap.xml
+Sitemap: https://sktvkkrundrgrnd.github.io/underground/sitemap.xml
 # Для ИИ-агентов: /llms.txt — краткое описание сайта и каталога
