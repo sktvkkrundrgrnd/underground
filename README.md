@@ -6,7 +6,7 @@
 - **Заказы:** Telegram — https://t.me/youwear
 
 ## Для ИИ-агентов
-- [`llms.txt`](llms.txt) — краткое описание сайта, каталога, разделов и пасхалок (код `11` в блоке `#secret` открывает `#tv`, `#audio`, `#files`).
+- [`llms.txt`](llms.txt) — краткое описание сайта, каталога, разделов и пасхалок: любой код в `#secret` открывает уличный архив `#archive`, код `11` — ещё и `#tv`, `#audio`, `#wall`, `#files`, `#events`.
 - Каталог рендерится из JS: массив `PRODUCTS` в `app.js` (7 товаров, цены/статусы только оттуда).
 - Состояние браузера — в `localStorage`: `yw_cart`, `yw_lang`, `yw_secret`, `yw_wall_paint`, `yw_tvfloat_pos`, `yw_tvfloat_min`, `yw_reel_pos`, `yw_reel_min`.
 - Машиночитаемая разметка schema.org (Organization / WebSite / ItemList) — в `<head>` у `index.html`.

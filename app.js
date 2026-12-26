@@ -1057,7 +1057,8 @@ tvSetOsd('FUNAI');
 tvLed(false);
 }
 let vhsTape = null;
-let secretUnlocked = false;
+let secretUnlocked = false;   // код 11 — открыто всё «доп» (VHS, бобинник, стена, архив файлов, мероприятия)
+let archiveUnlocked = false;  // любой другой код — открыт только уличный архив (lookbook)
 function vhsPlayBtnUI(on) {
 const b = document.getElementById('vhsPlayBtn');
 if (b) b.classList.toggle('active', !!on);
@@ -1487,40 +1488,57 @@ soundMuted = !soundMuted;
 applyMute();
 }
 /* ==== Служебный вход: код доступа ==== */
-/* всё «доп» (видеодвойка, бобинник, архив файлов, мероприятия) видно только после кода */
-const SECRET_IDS = ['tv', 'audio', 'files', 'reelDeck', 'events'];
+/* любой введённый код открывает уличный архив (lookbook); код 11 открывает ещё и остальное:
+   видеодвойка, бобинник, стена города, архив файлов, мероприятия */
+const SECRET_CODE = '11';
+const SECRET_IDS = ['tv', 'audio', 'files', 'reelDeck', 'events', 'wall'];
 function applySecretState() {
+const arc = document.getElementById('archive');
+if (arc) arc.hidden = !(archiveUnlocked || secretUnlocked);
 SECRET_IDS.forEach(id => {
 const node = document.getElementById(id);
 if (node) node.hidden = !secretUnlocked;
 });
 const evLink = document.getElementById('navEvents');
 if (evLink) evLink.setAttribute('href', secretUnlocked ? '#events' : '#secret');
+const wallLink = document.getElementById('navWall');
+if (wallLink) wallLink.setAttribute('href', secretUnlocked ? '#wall' : '#secret');
+const wallFoot = document.getElementById('navWallFoot');
+if (wallFoot) wallFoot.setAttribute('href', secretUnlocked ? '#wall' : '#secret');
 const btn = document.getElementById('secretOpenBtn');
 if (btn) btn.style.display = secretUnlocked ? 'inline-block' : 'none';
 renderFilesList();
+if (secretUnlocked) sizePaintCanvas();
 }
 function checkSecretCode() {
 const inp = document.getElementById('secretCode');
 const msg = document.getElementById('secretMsg');
 if (!inp || !msg) return;
 const v = String(inp.value || '').trim();
-if (v === '11') {
+if (!v) {
+msg.textContent = 'Введи код доступа. Любой код открывает уличный архив, 11 — ещё и остальное.';
+msg.className = 'code-msg bad';
+return;
+}
+if (v === SECRET_CODE) {
 secretUnlocked = true;
-try { localStorage.setItem('yw_secret', '1'); } catch (e) {}
-msg.textContent = 'Пароль введён верно — доступ разрешён: открыты видеодвойка, бобинник, архив файлов и доп. архив.';
+archiveUnlocked = true;
+try { localStorage.setItem('yw_secret', '1'); localStorage.setItem('yw_archive', '1'); } catch (e) {}
+msg.textContent = 'Пароль введён верно — открыто всё: уличный архив, видеодвойка, бобинник, стена города, архив файлов и доп. архив.';
 msg.className = 'code-msg ok';
 } else {
 secretUnlocked = false;
-try { localStorage.removeItem('yw_secret'); } catch (e) {}
-msg.textContent = v ? 'Неверный пароль. Попробуй ещё раз.' : 'Введи код доступа.';
+archiveUnlocked = true;
+try { localStorage.removeItem('yw_secret'); localStorage.setItem('yw_archive', '1'); } catch (e) {}
+msg.textContent = 'Неверный код — но уличный архив открыт. Код 11 открывает остальное.';
 msg.className = 'code-msg bad';
 }
 applySecretState();
 }
 function initSecret() {
 try {
-if (localStorage.getItem('yw_secret') === '1') secretUnlocked = true;
+if (localStorage.getItem('yw_secret') === '1') { secretUnlocked = true; archiveUnlocked = true; }
+else if (localStorage.getItem('yw_archive') === '1') archiveUnlocked = true;
 } catch (e) {}
 applySecretState();
 }
