@@ -2,8 +2,7 @@
 
 Статичный сайт магазина уличной одежды из Сыктывкара (HTML/CSS/JS, без сборки и без бэкенда).
 
-- **Сайт:** https://sktvkkrundrgrnd.github.io/underground/
-- **Домен:** https://underground11.ru/ (переезжает, пока может отдавать 404)
+- **Сайт:** https://underground11.ru/ (зеркало GitHub Pages: https://sktvkkrundrgrnd.github.io/underground/ — редиректит на домен)
 - **Заказы:** Telegram — https://t.me/youwear
 
 ## Для ИИ-агентов
