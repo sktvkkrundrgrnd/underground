@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>YOU WEAR — Сыктывкар Underground | Магазин уличной одежды</title>
-  <meta name="description" content="СЫКТЫВКАР UNDERGROUND / YOU WEAR — футболки оверсайз и уличная одежда из Сыктывкара. Дроп 01: Премиум, База, DRZ, Арка, Малой, РЖД, Kiga. Доставка по всему миру.">
+  <meta name="description" content="СЫКТЫВКАР UNDERGROUND / YOU WEAR — футболки оверсайз и уличная одежда из Сыктывкара. Пакет 01: Премиум, База, DRZ, Арка, Малой, РЖД, Kiga. Доставка по всему миру.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="YOU WEAR — Сыктывкар Underground">
   <meta property="og:description" content="Футболки оверсайз из Сыктывкара. Мы создаём — Ты носишь.">
@@ -156,9 +156,9 @@
       aspect-ratio: 4/5; background: #17171c; position: relative;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
-    /* фото товара заполняет блок; при наведении — зум, чтобы принт было видно ближе */
-    .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; will-change: transform; }
-    .card-img:hover img { transform: scale(1.55); }
+    /* фото товара заполняет блок и приближено (футболка крупнее в кадре); при наведении — зум к принту */
+    .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.16); transition: transform 0.35s ease; will-change: transform; }
+    .card-img:hover img { transform: scale(1.9); }
     /* сетка 3×3 на карточке отключена — все 9 фото листаются в лайтбоксе (клик по фото) */
     .card-gallery { display: none; }
     .stock-tag {
@@ -250,8 +250,11 @@
     }
     .lookbook-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 14px;
+      gap: 14px; align-items: start;
     }
+    .lookbook-grid[hidden] { display: none; }
+    /* вкладки внутри 04 «Уличный архив»: LOOKBOOK / ДВОРЫ 78 / DRZ + TREND */
+    .archive-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .look-item {
       position: relative; aspect-ratio: 3/4; background: var(--surface);
       border: 6px solid transparent;
@@ -271,15 +274,15 @@
       border-image-source: var(--wire); border-image-slice: 12; border-image-width: 7px; border-image-repeat: round;
       overflow: hidden; touch-action: none;
     }
-    /* фон стены — фото кирпичной кладки (Wikimedia Commons, Acabashi, CC BY-SA 4.0) + тёмная вуаль */
-    .wall-canvas.brick {
-      background-color: #2a1712;
+    /* фон стены — белый тетрадный лист в линейку (синие строки + красное поле слева) */
+    .wall-canvas.paper {
+      background-color: #fdfcf5;
       background-image:
-        radial-gradient(120% 95% at 50% 0%, rgba(0,0,0,0.28), rgba(0,0,0,0.72) 100%),
-        url('media/wall/brick.jpg');
-      background-size: 100% 100%, cover;
-      background-position: 0 0, center;
-      background-repeat: no-repeat, no-repeat;
+        linear-gradient(90deg, transparent 0 41px, rgba(214,72,72,0.5) 41px 43px, transparent 43px),
+        repeating-linear-gradient(180deg, rgba(96,132,184,0.45) 0 1px, transparent 1px 28px);
+      background-size: 100% 100%, 100% 28px;
+      background-position: 0 0, 0 10px;
+      background-repeat: no-repeat, repeat;
     }
     .wall-bg-11 {
       position: absolute; font-family: 'Oswald', sans-serif;
@@ -333,13 +336,32 @@
     .wall-auth-row .wall-input { flex: 1 1 180px; min-width: 140px; }
     .wall-auth-row .pro-toggle { margin: 0; }
     .code-box { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .code-box[hidden] { display: none; }
     .code-input {
       width: 150px; padding: 11px 12px; background: var(--bg); border: 1px dashed var(--border);
       color: var(--text); font-family: var(--mono); font-size: 16px; letter-spacing: 6px; text-align: center;
     }
+    .code-input:disabled { opacity: 0.45; cursor: not-allowed; }
     .code-msg { font-family: var(--mono); font-size: 12px; color: var(--muted); }
     .code-msg.ok { color: #22c55e; }
     .code-msg.bad { color: #ef4444; }
+    /* регистрация перед вводом кода */
+    .reg-box {
+      margin-top: 14px; background: var(--surface-2); border: 1px solid var(--border);
+      padding: 14px 16px; display: grid; gap: 10px; max-width: 480px;
+    }
+    .reg-box[hidden] { display: none; }
+    .reg-box p { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .reg-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .reg-input {
+      flex: 1 1 180px; min-width: 140px; padding: 11px 12px; background: var(--bg);
+      border: 1px solid var(--border); color: var(--text);
+      font-family: var(--mono); font-size: 12px;
+    }
+    .reg-input:focus { outline: none; border-color: var(--accent); }
+    .reg-msg { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .reg-msg.ok { color: #22c55e; }
+    .reg-msg.bad { color: #ef4444; }
     .mute-btn {
       position: relative; background: transparent; border: 0; padding: 4px; cursor: pointer;
       color: #22c55e; display: inline-flex; align-items: center; justify-content: center;
@@ -694,18 +716,76 @@
 .file-kind { color: var(--muted); font-size: 10px; flex: 0 0 auto; }
 .mute-btn svg { width: 20px; height: 20px; }
 
-/* ===== Бобинник YW-11: маленький плавающий плеер (можно перетащить и оставить) ===== */
-.reel-deck {
-  position: fixed; top: 10px; right: 10px; z-index: 900;
-  width: 196px; padding: 6px 8px 6px;
-  background: linear-gradient(180deg, rgba(35,35,39,0.96), rgba(17,17,20,0.96));
-  border: 1px solid #000; border-radius: 10px;
-  box-shadow: 0 8px 22px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.07);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+/* ===== БУМБОКС-ПЛЕЕР: блок во всю ширину в самом конце страницы (сразу после 08) =====
+   Слева экран-кинескоп (крутит видео и фото непрерывно), справа сам бумбокс — катушки SIDE A/B и кнопки ▶ ■ ⇄.
+   По умолчанию стоит на месте в конце страницы; его можно открепить (потянуть за корпус или ⤓)
+   и оставить в любом месте экрана — тогда он floating (fixed); ⤓ или клик возвращает его на место. */
+.boom-bar {
+  position: relative; z-index: 5;
+  display: flex; align-items: stretch; gap: 10px;
+  width: 100%; margin: 20px 0 0; padding: 8px 12px;
+  background: linear-gradient(180deg, #2c2c31 0%, #141417 100%);
+  border: 2px solid #000; border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
   cursor: grab; touch-action: none; user-select: none;
 }
-.reel-deck.dragging { cursor: grabbing; opacity: 0.92; }
-.reel-deck.pinned { cursor: pointer; box-shadow: 0 0 0 1px rgba(34,197,94,0.55), 0 8px 22px rgba(0,0,0,0.65); }
+.boom-bar[hidden] { display: none; }
+.boom-bar.dragging { cursor: grabbing; opacity: 0.94; }
+.boom-bar.floating {
+  position: fixed; z-index: 900;
+  width: min(600px, calc(100vw - 16px)); margin: 0; padding: 8px; flex-wrap: wrap;
+  border: 2px solid #000; border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+/* откреплённая строка: экран компактнее, бумбокс столбиком, кнопки — на второй строке */
+.boom-bar.floating .boom-screen { width: 150px; }
+.boom-bar.floating .boom-deck { flex-direction: column; align-items: stretch; gap: 2px; }
+.boom-bar.floating .boom-deck .reel-panel { margin-top: 4px; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
+.boom-bar.floating .boom-deck .vcr-status { flex: 0 0 auto; }
+.boom-bar.floating .boom-side { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.boom-bar.pinned { cursor: pointer; box-shadow: 0 0 0 1px rgba(34,197,94,0.55), 0 16px 36px rgba(0,0,0,0.7); }
+.boom-screen { flex: 0 0 auto; width: clamp(150px, 16vw, 236px); aspect-ratio: 4 / 3; }
+.boom-screen .tv-photo, .boom-screen video { object-fit: contain; }
+.boom-fs-mark {
+  position: absolute; right: 7px; bottom: 5px; z-index: 3;
+  font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.5); pointer-events: none;
+}
+/* экран на весь экран — кнопка ⛶ или клик по экрану */
+.boom-screen:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border: none; border-radius: 0; box-shadow: none; background: #000; }
+.boom-screen:-webkit-full-screen { width: 100vw; height: 100vh; aspect-ratio: auto; border: none; border-radius: 0; box-shadow: none; background: #000; }
+.boom-screen.boom-fs { position: fixed; inset: 0; z-index: 1200; width: 100vw; height: 100vh; aspect-ratio: auto; border: none; border-radius: 0; box-shadow: none; background: #000; }
+.boom-deck { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.boom-deck .reel-deck-top { height: 52px; justify-content: flex-start; gap: 6px; }
+@media (min-width: 721px) {
+  /* широкий экран: катушки слева, дисплей с кнопками рядом, статус — в остаток строки */
+  .boom-deck { flex-direction: row; align-items: center; gap: 16px; }
+  .boom-deck .reel-panel { margin-top: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; width: auto; flex: 0 0 auto; }
+  .boom-deck .vcr-status { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+}
+.boom-deck .reel { width: 48px; height: 48px; }
+.boom-deck .reel-tape-path { flex: 0 1 96px; height: 52px; }
+.boom-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px; }
+.boom-title {
+  font-family: var(--mono); font-size: 10px; color: #9aa0ad; max-width: 220px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.boom-bar.collapsed .boom-screen,
+.boom-bar.collapsed .boom-deck,
+.boom-bar.collapsed .boom-file-btns { display: none; }
+.boom-bar.collapsed { padding: 6px 8px; }
+@media (max-width: 720px) {
+  .boom-bar { flex-wrap: wrap; gap: 6px; padding: 6px 8px; }
+  .boom-screen { width: 116px; }
+  .boom-deck { flex-direction: row; align-items: center; gap: 10px; }
+  .boom-deck .reel { width: 34px; height: 34px; }
+  .boom-deck .reel-deck-top { height: 38px; }
+  .boom-deck .reel-tape-path { height: 38px; flex: 0 1 44px; }
+  .boom-deck .reel-panel { margin-top: 0; flex-direction: column; align-items: flex-start; gap: 3px; width: auto; flex: 0 0 auto; }
+  .reel-display { display: none; }
+  .boom-deck .vcr-status { display: none; }
+  .boom-side { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  .boom-title { display: none; }
+}
 .reel-deck-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 3px; height: 58px; }
 .reel {
   cursor: pointer;
@@ -763,15 +843,8 @@
   min-width: 26px; min-height: 26px; padding: 4px; font-size: 9px; line-height: 1;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.reel-deck .vcr-status { margin-top: 4px; font-size: 8px; line-height: 1.15; }
-.reel-deck.collapsed .reel-deck-top,
-.reel-deck.collapsed .vcr-status { display: none; }
-.reel-deck.collapsed { width: auto; padding: 6px 8px; }
+.boom-deck .vcr-status { margin-top: 0; font-size: 9px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 520px) {
-  .reel-deck { top: 6px; right: 6px; width: 150px; padding: 5px 6px; }
-  .reel-deck-top { height: 46px; }
-  .reel { width: 44px; height: 44px; }
-  .reel-tape-path { height: 46px; }
   .reel-head-block { width: 18px; height: 8px; }
   .reel-display { font-size: 7px; padding: 3px 4px; }
   .reel-btn { min-width: 30px; min-height: 30px; padding: 4px; font-size: 8px; }
@@ -804,6 +877,14 @@
     .lightbox-nav:hover { color: var(--accent); border-color: var(--accent); }
     .lightbox-nav.prev { left: 4px; }
     .lightbox-nav.next { right: 4px; }
+    /* крестик лайтбокса — всегда сверху и с крупной зоной нажатия (раньше его перекрывал .lightbox-stage) */
+    #photoModalOverlay .modal-close {
+      top: 8px; right: 8px; width: 44px; height: 44px; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(10,10,11,0.72); border: 1px solid var(--border);
+      color: var(--text); font-size: 22px; line-height: 1;
+    }
+    #photoModalOverlay .modal-close:hover { color: var(--accent); border-color: var(--accent); }
     .lightbox-hint {
       font-family: var(--mono); font-size: 10px; color: var(--muted);
       letter-spacing: 1px; margin-top: 6px; text-align: center;
@@ -811,34 +892,6 @@
     @media (hover: hover) { .lightbox-hint { display: none; } }
     @media (max-width: 540px) { .lightbox-nav { width: 34px; height: 46px; font-size: 22px; } }
 
-    /* ===== Плавающий плеер FUNAI (как бобинник, но крупнее): открывается из «Архива файлов» ===== */
-    .tv-float {
-      position: fixed; top: 12px; right: 12px; width: 248px; z-index: 900;
-      background: linear-gradient(180deg, #2c2c31 0%, #16161a 100%);
-      border: 2px solid #000; border-radius: 12px; padding: 8px;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.07);
-      touch-action: none; cursor: grab;
-    }
-    .tv-float[hidden] { display: none; }
-    .tv-float.dragging { cursor: grabbing; opacity: 0.94; }
-    .tv-float.pinned { cursor: pointer; box-shadow: 0 0 0 1px rgba(34,197,94,0.55), 0 14px 32px rgba(0,0,0,0.7); }
-    .tv-float-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .tv-float-brand { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 2px; color: #ececf0; }
-    .tv-float-title {
-      font-family: var(--mono); font-size: 8px; color: #9aa0ad; flex: 1 1 auto;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .tv-float .tv-screen { border-radius: 12px / 10px; box-shadow: inset 0 0 26px rgba(0,0,0,0.95), 0 0 0 4px #141418, 0 0 0 6px #08080a; }
-    .tv-float .vhs-osd { font-size: 9px; }
-    .tv-float-btns { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-    .tv-float-btns .reel-btn { flex: 1 1 auto; min-height: 28px; }
-    .tv-float.collapsed .tv-float-screen,
-    .tv-float.collapsed .tv-float-btns { display: none; }
-    .tv-float.collapsed { width: auto; padding: 6px 8px; }
-    .tv-float.collapsed .tv-float-title { max-width: 110px; }
-    @media (max-width: 540px) {
-      .tv-float { top: auto; bottom: 10px; right: 8px; width: 210px; }
-    }
 
     /* ===== Мобильная версия (телефоны) ===== */
     .file-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
@@ -849,8 +902,6 @@
       .nav-links { gap: 10px; font-size: 12px; }
       .section-title { font-size: 12px; }
       .hero h1 { font-size: clamp(24px, 7.2vw, 40px); }
-      /* плавающий бобинник — в правый нижний угол, чтобы не закрывать меню */
-      .reel-deck { top: auto; bottom: 10px; right: 8px; width: 150px; padding: 5px 6px; }
       .size-table { font-size: 10px; }
       .size-table th, .size-table td { padding: 6px 4px; }
       .file-row { font-size: 10px; }
@@ -880,7 +931,7 @@
   {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":"https://underground11.ru/#org","name":"СЫКТЫВКАР UNDERGROUND","alternateName":"YOU WEAR","slogan":"Мы создаём — Ты носишь.","url":"https://underground11.ru/","logo":"https://underground11.ru/icon.svg","sameAs":["https://t.me/youwear"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","url":"https://t.me/youwear","availableLanguage":["ru","be","uk","ka","en","zh"]}},
     {"@type":"WebSite","@id":"https://underground11.ru/#site","name":"YOU WEAR — Сыктывкар Underground","url":"https://underground11.ru/","inLanguage":"ru","publisher":{"@id":"https://underground11.ru/#org"}},
-    {"@type":"ItemList","name":"ДРОП 01 — футболки оверсайз","itemListElement":[
+    {"@type":"ItemList","name":"ПАКЕТ 01 — футболки оверсайз","itemListElement":[
       {"@type":"ListItem","position":1,"item":{"@type":"Product","name":"Футболка «СЫКТЫВКАР UNDERGROUND» (Премиум)","description":"Хлопок 350 г/м², крой оверсайз, размеры S–2XL","image":"https://underground11.ru/media/products/premium/front.jpg","brand":{"@type":"Brand","name":"YOU WEAR"},"offers":{"@type":"Offer","price":"3500","priceCurrency":"RUB","availability":"https://schema.org/InStock","url":"https://underground11.ru/#catalog"}}},
       {"@type":"ListItem","position":2,"item":{"@type":"Product","name":"Футболка «СЫКТЫВКАР UNDERGROUND» (База)","description":"Хлопок 240 г/м², крой оверсайз, размеры S–2XL","image":"https://underground11.ru/media/products/base/front.jpg","brand":{"@type":"Brand","name":"YOU WEAR"},"offers":{"@type":"Offer","price":"2500","priceCurrency":"RUB","availability":"https://schema.org/InStock","url":"https://underground11.ru/#catalog"}}},
       {"@type":"ListItem","position":3,"item":{"@type":"Product","name":"Футболка «DRZ»","image":"https://underground11.ru/media/products/drz/front.jpg","brand":{"@type":"Brand","name":"YOU WEAR"},"offers":{"@type":"Offer","price":"2500","priceCurrency":"RUB","availability":"https://schema.org/InStock","url":"https://underground11.ru/#catalog"}}},
@@ -900,7 +951,7 @@
       <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">YOU WEAR</span>
     </div>
     <nav class="nav-links">
-      <a href="#catalog" data-i18n="nav.drop">Дроп 01</a>
+      <a href="#catalog" data-i18n="nav.drop">Пакет 01</a>
       <a href="#secret" id="navEvents" data-i18n="nav.events">События</a>
       <a href="#cart"><span data-i18n="nav.cart">Корзина</span> (<span id="cartCount">0</span>)</a>
       <select id="langSelect" class="lang-select" onchange="setLang(this.value)" aria-label="Язык / Language">
@@ -914,20 +965,18 @@
         <option value="su">𒅴𒂠 — Шумерский</option>
         <option value="an">𒀭 — Анунакский</option>
       </select>
-      <button id="vhsToggle" class="btn btn-ghost" onclick="toggleVHS()" style="padding:6px 10px;font-size:11px;margin-left:10px;">VHS</button>
       <button id="xrayToggle" class="btn btn-ghost" onclick="toggleXray()" style="padding:6px 10px;font-size:11px;">X-RAY</button>
-      <a href="#wall" id="navWall">Wall 11</a>
     </nav>
   </div>
   <div class="hero">
-    <div class="tag">YOU WEAR / DROP 01 / 11 REGION</div>
+    <div class="tag">YOU WEAR / ПАКЕТ 01 / 11 REGION</div>
     <h1>СЫКТЫВКАР <span class="accent-box">UNDERGROUND</span></h1>
     <p data-i18n="hero.slogan">Мы создаём — Ты носишь.</p>
-    <a class="btn" href="#catalog" data-i18n="hero.btnDrop">Смотреть дроп ↓</a>
-    <div class="yw-green" style="margin-top:14px;font-family:var(--mono);font-size:12px;">● LIVE PREVIEW // DROP 01</div>
+    <a class="btn" href="#catalog" data-i18n="hero.btnDrop">Смотреть пакет ↓</a>
+    <div class="yw-green" style="margin-top:14px;font-family:var(--mono);font-size:12px;">● LIVE PREVIEW // ПАКЕТ 01</div>
   </div>
 </header><section id="catalog">
-  <div class="section-title" data-i18n="sec.catalog">01 / КАТАЛОГ // ДОСТАВКА ПО ВСЕМУ МИРУ — ВЕСЬ ДРОП</div>
+  <div class="section-title" data-i18n="sec.catalog">01 / КАТАЛОГ // ДОСТАВКА ПО ВСЕМУ МИРУ — ВЕСЬ ПАКЕТ</div>
   <div class="filter-wrap">
     <button class="filter-btn active" onclick="filterProducts('all', this)" data-i18n="filter.all">Все</button>
     <button class="filter-btn" onclick="filterProducts('in', this)" data-i18n="filter.in">В наличии</button>
@@ -962,7 +1011,7 @@
       </div>
     </div>
     <div class="size-result-box">
-      <div style="font-family:var(--mono);font-size:11px;" data-i18n="size.rec">РЕКОМЕНДУЕМЫЙ РАЗМЕР ДРОПА:</div>
+      <div style="font-family:var(--mono);font-size:11px;" data-i18n="size.rec">РЕКОМЕНДУЕМЫЙ РАЗМЕР ПАКЕТА:</div>
       <div class="rec-size" id="recSizeText">L</div>
       <p style="font-size:12px;color:var(--muted);" data-i18n="size.note">Свободный крой оверсайз. Размерный ряд от S до 2XL.</p>
     </div>
@@ -1018,9 +1067,19 @@
 </section><section id="secret">
   <div class="section-title" data-i18n="secret.title">SECRET ARCHIVE // СЛУЖЕБНЫЙ ВХОД</div>
   <div class="hero">
-    <p style="color:var(--muted);font-size:12px;">Служебное окно: любой код открывает уличный архив (lookbook). Код 11 открывает остальное — видеодвойку (VHS), бобинник, стену города, архив файлов и доп. архив (мероприятия).</p>
-    <div class="code-box">
-      <input class="code-input" id="secretCode" type="text" inputmode="numeric" maxlength="4" placeholder="• • • •" aria-label="Код доступа" onkeydown="if (event.key === 'Enter') checkSecretCode()">
+    <p style="color:var(--muted);font-size:12px;">Служебное окно: сначала регистрация, потом поле кода. Любой код открывает уличный архив (lookbook, коллаборация DRZ + TREND, дворы 78). Код 11 открывает остальное — видеодвойку (VHS), бумбокс-плеер в конце страницы, стену города, архив файлов и доп. архив (мероприятия).</p>
+    <!-- регистрация: код можно ввести только после неё -->
+    <div class="reg-box" id="secretReg">
+      <p>РЕГИСТРАЦИЯ // код вводится только после регистрации. Данные остаются в этом браузере (localStorage) и никуда не отправляются.</p>
+      <div class="reg-row">
+        <input class="reg-input" id="regName" type="text" maxlength="40" placeholder="Имя или ник" aria-label="Имя или ник">
+        <input class="reg-input" id="regContact" type="text" maxlength="60" placeholder="Telegram или телефон" aria-label="Telegram или телефон">
+      </div>
+      <button class="btn" onclick="registerSecret()" style="justify-self:start;">Зарегистрироваться</button>
+      <div class="reg-msg" id="regMsg"></div>
+    </div>
+    <div class="code-box" id="secretCodeBox" hidden>
+      <input class="code-input" id="secretCode" type="text" inputmode="numeric" maxlength="4" placeholder="• • • •" aria-label="Код доступа" disabled onkeydown="if (event.key === 'Enter') checkSecretCode()">
       <button class="btn" onclick="checkSecretCode()" data-i18n="secret.btn">ВОЙТИ</button>
     </div>
     <div class="code-msg" id="secretMsg"></div>
@@ -1034,7 +1093,15 @@
 
 </section><section id="archive" hidden>
   <div class="section-title" data-i18n="sec.archive">04 / УЛИЧНЫЙ АРХИВ — LOOKBOOK</div>
+  <!-- вкладки внутри 04: лукбук, Дворы 78, коллаборация DRZ + TREND; у каждой свой лайтбокс -->
+  <div class="archive-tabs" id="archiveTabs">
+    <button class="filter-btn archive-tab active" data-set="lookbook" onclick="showArchiveTab('lookbook')" data-i18n="tab.lookbook">LOOKBOOK</button>
+    <button class="filter-btn archive-tab" data-set="dvory" onclick="showArchiveTab('dvory')" data-i18n="tab.dvory">ДВОРЫ 78</button>
+    <button class="filter-btn archive-tab" data-set="collab" onclick="showArchiveTab('collab')" data-i18n="tab.collab">DRZ + TREND</button>
+  </div>
   <div class="lookbook-grid" id="lookbookGrid"></div>
+  <div class="lookbook-grid" id="dvoryGrid" hidden></div>
+  <div class="lookbook-grid" id="collabGrid" hidden></div>
 </section><section id="tv" hidden>
   <div class="section-title" data-i18n="sec.tv">05 / ВИДЕОДВОЙКА FUNAI — VHS</div>
   <div class="tv-unit">
@@ -1081,31 +1148,48 @@
     </div>
   </div>
   <p class="tv-hint" data-i18n="tv.hint">Видеодвойка работает только с видеокассетами: кнопка «⏭ КАНАЛ» переключает кассету (она вставляется в видак, название видно на дисплее), потом жми ▶ PLAY. Без кассеты на экране — белый шум (эфир можно включить из «Архива файлов» внизу страницы).</p>
-  <!-- Плавающий плеер FUNAI: выезжает, когда выбираешь файл в «Архиве файлов» (едет за тобой, как бобинник) -->
-  <div class="tv-float" id="tvFloat" hidden>
-    <div class="tv-float-top">
-      <span class="tv-float-brand">FUNAI</span>
-      <span class="tv-float-title" id="tvFloatTitle">—</span>
-      <button class="vcr-btn reel-btn" id="tvFloatMinBtn" onclick="toggleTvFloat()" title="Свернуть / развернуть" aria-label="Свернуть / развернуть">▾</button>
-    </div>
-    <div class="tv-screen" id="tvFloatScreen">
-      <div class="tv-static" id="tvFloatStatic"></div>
-      <video id="tvFloatVideo" playsinline></video>
-      <img id="tvFloatPhoto" class="tv-photo" alt="">
-      <div class="vhs-osd" id="tvFloatOsd">FUNAI</div>
-      <div class="tv-scan"></div>
-    </div>
-    <div class="tv-float-btns">
-      <button class="vcr-btn reel-btn" onclick="tvFloatStep(-1)" title="Предыдущий файл" aria-label="Предыдущий файл">‹</button>
-      <button class="vcr-btn reel-btn" id="tvFloatPlayBtn" onclick="tvFloatTogglePlay()" title="Play / пауза" aria-label="Play / пауза">▶</button>
-      <button class="vcr-btn reel-btn" onclick="tvFloatStop()" title="Стоп" aria-label="Стоп">■</button>
-      <button class="vcr-btn reel-btn" onclick="tvFloatStep(1)" title="Следующий файл" aria-label="Следующий файл">›</button>
-      <button class="vcr-btn reel-btn" onclick="closeTvFloat()" title="Закрыть плеер" aria-label="Закрыть плеер">✕</button>
-    </div>
+</section><section id="wall" hidden>
+  <div class="section-title" data-i18n="sec.wall">07 / СТЕНА ГОРОДА — WALL 11</div>
+  <div class="wall-canvas paper" id="wallCanvas">
+    <canvas class="wall-paint" id="wallPaint" aria-label="Тетрадный лист: рисуй ручкой или маркером"></canvas>
   </div>
-</section><section id="audio" hidden>
-  <div class="section-title" data-i18n="sec.audio">06 / БОБИННИК YW-11 — ПЛЁНКА A/B</div>
-  <div class="reel-deck" id="reelDeck" hidden>
+  <div class="wall-paint-bar">
+    <span class="wall-bar-label">РУЧКА / МАРКЕР:</span>
+    <span class="swatches" id="wallSwatches">
+      <button class="swatch active" data-color="#1d4ed8" onclick="setBrushColor(this)" style="background:#1d4ed8" aria-label="Синяя ручка"></button>
+      <button class="swatch" data-color="#ef4444" onclick="setBrushColor(this)" style="background:#ef4444" aria-label="Красный"></button>
+      <button class="swatch" data-color="#facc15" onclick="setBrushColor(this)" style="background:#facc15" aria-label="Жёлтый"></button>
+      <button class="swatch" data-color="#22c55e" onclick="setBrushColor(this)" style="background:#22c55e" aria-label="Зелёный"></button>
+      <button class="swatch" data-color="#38bdf8" onclick="setBrushColor(this)" style="background:#38bdf8" aria-label="Голубой"></button>
+      <button class="swatch" data-color="#a855f7" onclick="setBrushColor(this)" style="background:#a855f7" aria-label="Фиолетовый"></button>
+      <button class="swatch" data-color="#0a0a0b" onclick="setBrushColor(this)" style="background:#0a0a0b" aria-label="Чёрный"></button>
+    </span>
+    <label class="wall-bar-range">ТОЛЩИНА <input type="range" id="brushSize" min="4" max="46" value="16" oninput="setBrushSize(this.value)"></label>
+    <button class="btn btn-ghost" onclick="clearWallPaint()" style="width:auto;padding:8px 12px;font-size:11px;" data-i18n="wall.clear">Очистить мои рисунки</button>
+  </div>
+
+</section><section id="files" hidden>
+  <div class="section-title" data-i18n="files.title">08 / АРХИВ ФАЙЛОВ — ЧТО КРУТИТЬ В ВИДЕОДВОЙКЕ</div>
+  <details class="files-box" id="filesBox">
+    <summary data-i18n="files.summary">Нажми, чтобы открыть список файлов: видео для видака и фото архива</summary>
+    <div class="files-list" id="filesList"></div>
+  </details>
+  <p class="tv-hint" style="margin-left:0;max-width:640px;">По умолчанию в видаке — все видео, что есть на сайте (4 кассеты и эфир), плюс фото уличного архива и с мероприятия. Нажми на строку — файл включится в бумбоксе в конце страницы (сразу под этим списком): видео и фото идут одно за другим без остановки, дальше листай файлы стрелками ← → на клавиатуре.</p>
+</section>
+<!-- ===== БУМБОКС-ПЛЕЕР: блок во всю ширину в конце сайта (сразу после 08, над Telegram) =====
+     Экран — кинескоп телевизора (видео и фото идут непрерывно), кнопки — бумбокс (катушки SIDE A/B, ▶ ■ ⇄).
+     Стоит на месте в конце страницы; его можно отцепить (⤓ или потянуть) и перенести в любое место экрана;
+     ⤓ или клик по отцепленному бумбоксу возвращают его на место в конце страницы. -->
+<div class="boom-bar" id="boomboxBar" hidden>
+  <div class="boom-screen tv-screen" id="boomScreen" onclick="boomFullscreen()" title="Во весь экран / свернуть">
+    <div class="tv-static" id="boomStatic"></div>
+    <video id="boomVideo" playsinline></video>
+    <img id="boomPhoto" class="tv-photo" alt="">
+    <div class="vhs-osd" id="boomOsd">FUNAI</div>
+    <div class="tv-scan"></div>
+    <span class="boom-fs-mark">⛶</span>
+  </div>
+  <div class="boom-deck">
     <div class="reel-deck-top">
       <div class="reel" id="reelLeft" onclick="playSide('A')" title="Слушать SIDE A — плёнка вперёд"><span class="reel-tape" id="reelTapeLeft"></span><span class="reel-hub"></span></div>
       <div class="reel-tape-path">
@@ -1120,45 +1204,30 @@
         <span id="tapeTrackName" style="color:transparent;font-size:10px;opacity:0;">...</span>
       </div>
       <div class="reel-btns">
-        <button id="playBtn" class="vcr-btn reel-btn" onclick="playTape()" title="Play">▶</button>
-        <button class="vcr-btn reel-btn" onclick="stopTape()" title="Stop">■</button>
+        <button id="playBtn" class="vcr-btn reel-btn" onclick="playTape()" title="Плёнка: play">▶</button>
+        <button class="vcr-btn reel-btn" onclick="stopTape()" title="Плёнка: стоп">■</button>
         <button class="vcr-btn reel-btn" onclick="flipTape()" title="Реверс A/B">⇄</button>
-        <button class="vcr-btn reel-btn" id="reelCollapseBtn" onclick="toggleReelDeck()" title="Свернуть / развернуть">▾</button>
       </div>
     </div>
     <div class="vcr-status" id="bbStatus">ПЛЁНКА SIDE A — ЖМИ ▶</div>
   </div>
-  <p class="tv-hint" data-i18n="reel.hint">Бобинник крутит плёнку в две стороны: <b>SIDE A</b> — в одну сторону, <b>SIDE B</b> — в обратную. Кнопка «РЕВЕРС A/B» меняет направление и трек. Плеер закреплён внизу экрана и едет с тобой по всей странице — кнопка ▾ сворачивает его в узкую панель.</p>
-</section><section id="wall" hidden>
-  <div class="section-title" data-i18n="sec.wall">07 / СТЕНА ГОРОДА — WALL 11</div>
-  <div class="wall-canvas brick" id="wallCanvas">
-    <canvas class="wall-paint" id="wallPaint" aria-label="Кирпичная стена: рисуй баллоном или маркером"></canvas>
+  <div class="boom-side">
+    <span class="boom-title" id="boomTitle">—</span>
+    <div class="reel-btns boom-file-btns">
+      <button class="vcr-btn reel-btn" onclick="boomStep(-1)" title="Предыдущий файл" aria-label="Предыдущий файл">‹</button>
+      <button class="vcr-btn reel-btn" id="boomPlayBtn" onclick="boomTogglePlay()" title="Play / пауза" aria-label="Play / пауза">▶</button>
+      <button class="vcr-btn reel-btn" onclick="boomStop()" title="Стоп" aria-label="Стоп">■</button>
+      <button class="vcr-btn reel-btn" onclick="boomStep(1)" title="Следующий файл" aria-label="Следующий файл">›</button>
+    </div>
+    <div class="reel-btns boom-win-btns">
+      <button class="vcr-btn reel-btn" onclick="boomFullscreen()" title="Экран на весь экран" aria-label="Экран на весь экран">⛶</button>
+      <button class="vcr-btn reel-btn" id="boomDockBtn" onclick="toggleBoomDock()" title="Отцепить / вернуть на место в конце страницы" aria-label="Отцепить / вернуть на место в конце страницы">⤓</button>
+      <button class="vcr-btn reel-btn" id="boomMinBtn" onclick="toggleBoom()" title="Свернуть / развернуть" aria-label="Свернуть / развернуть">▾</button>
+      <button class="vcr-btn reel-btn" onclick="closeBoom()" title="Закрыть плеер" aria-label="Закрыть плеер">✕</button>
+    </div>
   </div>
-  <div class="wall-paint-bar">
-    <span class="wall-bar-label">БАЛЛОН / МАРКЕР:</span>
-    <span class="swatches" id="wallSwatches">
-      <button class="swatch" data-color="#f4f4f6" onclick="setBrushColor(this)" style="background:#f4f4f6" aria-label="Белый"></button>
-      <button class="swatch" data-color="#ef4444" onclick="setBrushColor(this)" style="background:#ef4444" aria-label="Красный"></button>
-      <button class="swatch" data-color="#facc15" onclick="setBrushColor(this)" style="background:#facc15" aria-label="Жёлтый"></button>
-      <button class="swatch" data-color="#22c55e" onclick="setBrushColor(this)" style="background:#22c55e" aria-label="Зелёный"></button>
-      <button class="swatch" data-color="#38bdf8" onclick="setBrushColor(this)" style="background:#38bdf8" aria-label="Голубой"></button>
-      <button class="swatch" data-color="#a855f7" onclick="setBrushColor(this)" style="background:#a855f7" aria-label="Фиолетовый"></button>
-      <button class="swatch" data-color="#0a0a0b" onclick="setBrushColor(this)" style="background:#0a0a0b" aria-label="Чёрный"></button>
-    </span>
-    <label class="wall-bar-range">ТОЛЩИНА <input type="range" id="brushSize" min="4" max="46" value="16" oninput="setBrushSize(this.value)"></label>
-    <button class="btn btn-ghost" onclick="clearWallPaint()" style="width:auto;padding:8px 12px;font-size:11px;" data-i18n="wall.clear">Очистить мои рисунки</button>
-  </div>
-  <!-- фон стены: фото «Flemish bond wall, Harlow Museum» — Acabashi, Wikimedia Commons, CC BY-SA 4.0 -->
-  <p style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:8px;">Фон стены: фото Acabashi (Wikimedia Commons, CC BY-SA 4.0).</p>
+</div>
 
-</section><section id="files" hidden>
-  <div class="section-title" data-i18n="files.title">08 / АРХИВ ФАЙЛОВ — ЧТО КРУТИТЬ В ВИДЕОДВОЙКЕ</div>
-  <details class="files-box" id="filesBox">
-    <summary data-i18n="files.summary">Нажми, чтобы открыть список файлов: видео для видака и фото архива</summary>
-    <div class="files-list" id="filesList"></div>
-  </details>
-  <p class="tv-hint" style="margin-left:0;max-width:640px;">По умолчанию в видаке — все видео, что есть на сайте (4 кассеты и эфир), плюс фото уличного архива и с мероприятий. Нажми на строку — файл откроется в видеодвойке, а дальше листай файлы стрелками ← → на клавиатуре.</p>
-</section>
 <!-- Аудио элемент -->
 <audio id="boomboxAudio" src="media/audio/side-a.aac"></audio>
 
@@ -1243,7 +1312,7 @@
 <footer>
   <div class="footer-links">
     <a href="https://t.me/youwear" target="_blank" rel="noopener noreferrer">Telegram: @youwear</a>
-    <a href="#wall" id="navWallFoot">VK: Сыктывкар Underground</a>
+    <a href="https://vk.com/youwear11" target="_blank" rel="noopener noreferrer">VK: Сыктывкар Underground</a>
   </div>
   <div data-i18n="footer.line">YOU WEAR / СЫКТЫВКАР UNDERGROUND / СЫКТЫВКАР • ДОСТАВКА ПО ВСЕМУ МИРУ © 2026</div>
 </footer><script>

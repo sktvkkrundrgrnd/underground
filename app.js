@@ -14,9 +14,22 @@ const LOOKBOOK = [
 { img: 'media/look/look-4.jpg?v=5', tag: '04 // ZAЖИГАЛКА СТРУНЫ «МАКС»', item: 'Крайне ограниченная серия' },
 { img: 'media/look/look-5.jpg?v=5', tag: '05 // STUDIO AKG', item: 'Кепка Шеврон 11' },
 { img: 'media/look/look-6.jpg?v=5', tag: '06 // НОЧНОЙ SAINT-P.', item: 'СЫКТЫВКАР UNDERGROUND PREMIUM' },
-{ img: 'media/look/look-7.jpg?v=5', tag: '07 // ДВОРЫ 78', item: 'DRZ PRODUCTION' },
-{ img: 'media/look/look-8.jpg?v=5', tag: '08 // ДВОРЫ 11 ЗА УГЛОМ', item: 'Drop 01' },
-{ img: 'media/look/look-9.jpg?v=5', tag: '09 // LAB / FIT', item: 'Бини-шапка-балаклава «САМОРЕЗ» + нательное бельё «ЧЕРНЯГА» Сыктывкар Underground + С.И.З. (очки, перчатки)' }
+{ img: 'media/look/look-8.jpg?v=5', tag: '07 // ДВОРЫ 11 ЗА УГЛОМ', item: 'Пакет 01' },
+{ img: 'media/look/look-9.jpg?v=5', tag: '08 // LAB / FIT', item: 'Бини-шапка-балаклава «САМОРЕЗ» + нательное бельё «ЧЕРНЯГА» Сыктывкар Underground + С.И.З. (очки, перчатки)' },
+{ img: 'media/look/banner-1.jpg?v=2', ratio: '4 / 3', tag: '09 // БАННЕР', item: '26.12.2026 · 1280×960' },
+{ img: 'media/look/cherdak-1.jpg?v=2', ratio: '4 / 3', tag: '10 // ЧЕРДАК', item: '08.11.2025 · iPhone 15' }
+];
+/* 09 / КОЛЛАБОРАЦИЯ DRZ + TREND — фото из папки «дрзжж»; подписи — реальные метаданные EXIF */
+const COLLAB = [
+{ img: 'media/look/collab-1.jpg?v=2', tag: 'DRZ × TREND // 01', item: '15.07.2026 · iPhone 16' },
+{ img: 'media/look/collab-2.jpg?v=2', tag: 'DRZ × TREND // 02', item: '15.07.2026 · iPhone 16 Pro' }
+];
+/* 10 / ДВОРЫ 78 — фото из папки «дворы78»; подписи — реальные метаданные EXIF */
+const DVORY78 = [
+{ img: 'media/look/dvory78-1.jpg?v=2', tag: 'ДВОРЫ 78 // 01', item: '06.11.2025 · iPhone 15' },
+{ img: 'media/look/dvory78-2.jpg?v=2', tag: 'ДВОРЫ 78 // 02', item: '06.11.2025 · iPhone 15' },
+{ img: 'media/look/dvory78-3.jpg?v=2', tag: 'ДВОРЫ 78 // 03', item: '19.11.2025 · Picsart' },
+{ img: 'media/look/look-7.jpg?v=5', tag: 'ДВОРЫ 78 // 04', item: 'DRZ PRODUCTION' }   // перенесено из лукбука (было «07 // ДВОРЫ 78»)
 ];
 const EVENTS = [
 { img: 'media/look/look-2.jpg?v=5', title: 'LIVE STAGE // СУРГУТ', date: '2026 · ПРЕЗЕНТАЦИЯ', desc: 'Выступление и презентация: на артисте — футболка СЫКТЫВКАР UNDERGROUND Premium, шорты НЕФТЬ, кепка ТРЕНД.' }
@@ -43,93 +56,99 @@ return node;
 /* --- i18n: перевод основных надписей (шапка, hero, заголовки, подбор размера, корзина) --- */
 const I18N = {};
 I18N.ru = {
-'nav.tv': 'Видеодвойка', 'nav.reel': 'Бобинник', 'nav.drop': 'Дроп 01', 'nav.archive': 'Архив', 'nav.events': 'События',
+'nav.tv': 'Видеодвойка', 'nav.reel': 'Бобинник', 'nav.drop': 'Пакет 01', 'nav.archive': 'Архив', 'nav.events': 'События',
 'nav.cart': 'Корзина', 'nav.order': 'Заказ',
-'hero.slogan': 'Мы создаём — Ты носишь.', 'hero.btnDrop': 'Смотреть дроп ↓', 'hero.btnTape': 'Включить кассету ▶',
-'sec.catalog': '01 / КАТАЛОГ // ДОСТАВКА ПО ВСЕМУ МИРУ — ВЕСЬ ДРОП',
+'hero.slogan': 'Мы создаём — Ты носишь.', 'hero.btnDrop': 'Смотреть пакет ↓', 'hero.btnTape': 'Включить кассету ▶',
+'sec.catalog': '01 / КАТАЛОГ // ДОСТАВКА ПО ВСЕМУ МИРУ — ВЕСЬ ПАКЕТ',
 'sec.about': '02 / О НАС // СЫКТЫВКАР UNDERGROUND', 'sec.order': '03 / ОФОРМИТЬ ЗАКАЗ',
 'sec.archive': '04 / УЛИЧНЫЙ АРХИВ — LOOKBOOK', 'sec.wall': '07 / СТЕНА ГОРОДА — WALL 11',
-'sec.tv': '05 / ВИДЕОДВОЙКА FUNAI — VHS', 'sec.audio': '06 / БОБИННИК YW-11 — ПЛЁНКА A/B',
+'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ДВОРЫ 78', 'tab.collab': 'DRZ + TREND',
+'sec.tv': '05 / ВИДЕОДВОЙКА FUNAI — VHS',
 'sec.events': 'МЕРОПРИЯТИЯ — ГДЕ МЫ БЫЛИ (ДОП. АРХИВ)',
 'filter.all': 'Все', 'filter.in': 'В наличии', 'filter.pre': 'Под заказ',
 'size.title': 'ИНТЕРАКТИВНЫЙ ПОДБОР — Узнай свой размер за 5 секунд',
 'size.height': 'Твой рост:', 'size.weight': 'Твой вес:',
 'size.pro': 'Профессиональные параметры — обхват груди, талии, бёдер',
-'size.rec': 'РЕКОМЕНДУЕМЫЙ РАЗМЕР ДРОПА:', 'size.note': 'Свободный крой оверсайз. Размерный ряд от S до 2XL.',
+'size.rec': 'РЕКОМЕНДУЕМЫЙ РАЗМЕР ПАКЕТА:', 'size.note': 'Свободный крой оверсайз. Размерный ряд от S до 2XL.',
 'cart.copy': 'Скопировать заказ и открыть @youwear ↗'
 };
 I18N.en = {
-'nav.tv': 'TV + VHS', 'nav.reel': 'Reel deck', 'nav.drop': 'Drop 01', 'nav.archive': 'Archive', 'nav.events': 'Events',
+'nav.tv': 'TV + VHS', 'nav.reel': 'Reel deck', 'nav.drop': 'Pack 01', 'nav.archive': 'Archive', 'nav.events': 'Events',
 'nav.cart': 'Cart', 'nav.order': 'Order',
-'hero.slogan': 'We create — You wear.', 'hero.btnDrop': 'See the drop ↓', 'hero.btnTape': 'Play the tape ▶',
-'sec.catalog': '01 / CATALOG // WORLDWIDE SHIPPING — FULL DROP',
+'hero.slogan': 'We create — You wear.', 'hero.btnDrop': 'See the pack ↓', 'hero.btnTape': 'Play the tape ▶',
+'sec.catalog': '01 / CATALOG // WORLDWIDE SHIPPING — FULL PACK',
 'sec.about': '02 / ABOUT US // SYKTYVKAR UNDERGROUND', 'sec.order': '03 / PLACE AN ORDER',
 'sec.archive': '04 / STREET ARCHIVE — LOOKBOOK', 'sec.wall': '07 / CITY WALL — WALL 11',
-'sec.tv': '05 / FUNAI TV-VCR COMBO — VHS', 'sec.audio': '06 / REEL DECK YW-11 — TAPE A/B',
+'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'YARDS 78', 'tab.collab': 'DRZ + TREND',
+'sec.tv': '05 / FUNAI TV-VCR COMBO — VHS',
 'sec.events': 'EVENTS — WHERE WE HAVE BEEN (EXTRA ARCHIVE)',
 'filter.all': 'All', 'filter.in': 'In stock', 'filter.pre': 'Pre-order',
 'size.title': 'INTERACTIVE FIT — FIND YOUR SIZE IN 5 SECONDS',
 'size.height': 'Your height:', 'size.weight': 'Your weight:',
 'size.pro': 'Pro measurements — chest, waist, hips',
-'size.rec': 'RECOMMENDED DROP SIZE:', 'size.note': 'Loose oversize fit. Sizes from S to 2XL.',
+'size.rec': 'RECOMMENDED PACK SIZE:', 'size.note': 'Loose oversize fit. Sizes from S to 2XL.',
 'cart.copy': 'Copy the order and open @youwear ↗'
 };
 I18N.be = {
-'nav.tv': 'Відэапара', 'nav.reel': 'Бабіна', 'nav.drop': 'Дроп 01', 'nav.archive': 'Архіў', 'nav.events': 'Падзеі',
+'nav.tv': 'Відэапара', 'nav.reel': 'Бабіна', 'nav.drop': 'Пакет 01', 'nav.archive': 'Архіў', 'nav.events': 'Падзеі',
 'nav.cart': 'Кошык', 'nav.order': 'Заказ',
-'hero.slogan': 'Мы ствараем — Ты носіш.', 'hero.btnDrop': 'Глядзець дроп ↓', 'hero.btnTape': 'Уключыць касету ▶',
-'sec.catalog': '01 / КАТАЛОГ // ДАСТАЎКА ПА ЎСІМ СВЕЦЕ — УВЕСЬ ДРОП',
+'hero.slogan': 'Мы ствараем — Ты носіш.', 'hero.btnDrop': 'Глядзець пакет ↓', 'hero.btnTape': 'Уключыць касету ▶',
+'sec.catalog': '01 / КАТАЛОГ // ДАСТАЎКА ПА ЎСІМ СВЕЦЕ — УВЕСЬ ПАКЕТ',
 'sec.about': '02 / ПРА НАС // СЫКТЫЎКАР UNDERGROUND', 'sec.order': '03 / АФОРМІЦЬ ЗАКАЗ',
 'sec.archive': '04 / ВУЛІЧНЫ АРХІЎ — LOOKBOOK', 'sec.wall': '07 / СЦЯНА ГОРАДА — WALL 11',
-'sec.tv': '05 / ВІДЭАПАРА FUNAI — VHS', 'sec.audio': '06 / БАБІНА YW-11 — СТУЖКА A/B',
+'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ДВАРЫ 78', 'tab.collab': 'DRZ + TREND',
+'sec.tv': '05 / ВІДЭАПАРА FUNAI — VHS',
 'sec.events': 'МЕРАПРЫЕМСТВЫ — ДЗЕ МЫ БЫЛІ (ДАД. АРХІЎ)',
 'filter.all': 'Усе', 'filter.in': 'У наяўнасці', 'filter.pre': 'Пад заказ',
 'size.title': 'ІНТЭРАКТЫЎНЫ ПАДБОР — ДАВЕДАЙСЯ СВОЙ ПАМЕР ЗА 5 СЕКУНД',
 'size.height': 'Твой рост:', 'size.weight': 'Твая вага:',
 'size.pro': 'Прафесійныя параметры — абхапленне грудзей, таліі, сцёгнаў',
-'size.rec': 'РЭКАМЕНДАВАНЫ ПАМЕР ДРОПА:', 'size.note': 'Свабодны крой оверсайз. Памерны шэраг ад S да 2XL.',
+'size.rec': 'РЭКАМЕНДАВАНЫ ПАМЕР ПАКЕТА:', 'size.note': 'Свабодны крой оверсайз. Памерны шэраг ад S да 2XL.',
 'cart.copy': 'Скапіяваць заказ і адкрыць @youwear ↗'
 };
 I18N.uk = {
-'nav.tv': 'Відеопара', 'nav.reel': 'Бобіна', 'nav.drop': 'Дроп 01', 'nav.archive': 'Архів', 'nav.events': 'Події',
+'nav.tv': 'Відеопара', 'nav.reel': 'Бобіна', 'nav.drop': 'Пакет 01', 'nav.archive': 'Архів', 'nav.events': 'Події',
 'nav.cart': 'Кошик', 'nav.order': 'Замовлення',
-'hero.slogan': 'Ми створюємо — Ти носиш.', 'hero.btnDrop': 'Дивитися дроп ↓', 'hero.btnTape': 'Увімкнути касету ▶',
-'sec.catalog': '01 / КАТАЛОГ // ДОСТАВКА ПО ВСЬОМУ СВІТУ — УВЕСЬ ДРОП',
+'hero.slogan': 'Ми створюємо — Ти носиш.', 'hero.btnDrop': 'Дивитися пакет ↓', 'hero.btnTape': 'Увімкнути касету ▶',
+'sec.catalog': '01 / КАТАЛОГ // ДОСТАВКА ПО ВСЬОМУ СВІТУ — УВЕСЬ ПАКЕТ',
 'sec.about': '02 / ПРО НАС // СИКТИВКАР UNDERGROUND', 'sec.order': '03 / ОФОРМИТИ ЗАМОВЛЕННЯ',
 'sec.archive': '04 / ВУЛИЧНИЙ АРХІВ — LOOKBOOK', 'sec.wall': '07 / СТІНА МІСТА — WALL 11',
-'sec.tv': '05 / ВІДЕОПАРА FUNAI — VHS', 'sec.audio': '06 / БОБІНА YW-11 — СТРІЧКА A/B',
+'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ДВОРИ 78', 'tab.collab': 'DRZ + TREND',
+'sec.tv': '05 / ВІДЕОПАРА FUNAI — VHS',
 'sec.events': 'ЗАХОДИ — ДЕ МИ БУЛИ (ДОД. АРХІВ)',
 'filter.all': 'Усі', 'filter.in': 'В наявності', 'filter.pre': 'Під замовлення',
 'size.title': 'ІНТЕРАКТИВНИЙ ПІДБІР — ДІЗНАЙСЯ СВІЙ РОЗМІР ЗА 5 СЕКУНД',
 'size.height': 'Твій зріст:', 'size.weight': 'Твоя вага:',
 'size.pro': 'Професійні параметри — обхват грудей, талії, стегон',
-'size.rec': 'РЕКОМЕНДОВАНИЙ РОЗМІР ДРОПУ:', 'size.note': 'Вільний крій оверсайз. Розмірний ряд від S до 2XL.',
+'size.rec': 'РЕКОМЕНДОВАНИЙ РОЗМІР ПАКЕТУ:', 'size.note': 'Вільний крій оверсайз. Розмірний ряд від S до 2XL.',
 'cart.copy': 'Скопіювати замовлення і відкрити @youwear ↗'
 };
 I18N.ka = {
-'nav.tv': 'ტელე + VHS', 'nav.reel': 'კოჭა', 'nav.drop': 'დროპი 01', 'nav.archive': 'არქივი', 'nav.events': 'ღონისძიებები',
+'nav.tv': 'ტელე + VHS', 'nav.reel': 'კოჭა', 'nav.drop': 'პაკეტი 01', 'nav.archive': 'არქივი', 'nav.events': 'ღონისძიებები',
 'nav.cart': 'კალათა', 'nav.order': 'შეკვეთა',
-'hero.slogan': 'ჩვენ ვქმნით — შენ ატარებ.', 'hero.btnDrop': 'დროპის ნახვა ↓', 'hero.btnTape': 'კასეტის ჩართვა ▶',
-'sec.catalog': '01 / კატალოგი // მიწოდება მთელ მსოფლიოში — მთელი დროპი',
+'hero.slogan': 'ჩვენ ვქმნით — შენ ატარებ.', 'hero.btnDrop': 'პაკეტის ნახვა ↓', 'hero.btnTape': 'კასეტის ჩართვა ▶',
+'sec.catalog': '01 / კატალოგი // მიწოდება მთელ მსოფლიოში — მთელი პაკეტი',
 'sec.about': '02 / ჩვენ შესახებ // SYKTYVKAR UNDERGROUND', 'sec.order': '03 / შეკვეთის გაფორმება',
 'sec.archive': '04 / ქუჩის არქივი — LOOKBOOK', 'sec.wall': '07 / ქალაქის კედელი — WALL 11',
-'sec.tv': '05 / FUNAI TV-VCR — VHS', 'sec.audio': '06 / კოჭა YW-11 — ლენტა A/B',
+'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ეზოები 78', 'tab.collab': 'DRZ + TREND',
+'sec.tv': '05 / FUNAI TV-VCR — VHS',
 'sec.events': 'ღონისძიებები — სადაც ვიყავით (დამატ. არქივი)',
 'filter.all': 'ყველა', 'filter.in': 'მარაგშია', 'filter.pre': 'შეკვეთით',
 'size.title': 'ინტერაქტიული შერჩევა — გაიგე შენი ზომა 5 წამში',
 'size.height': 'შენი სიმაღლე:', 'size.weight': 'შენი წონა:',
 'size.pro': 'პროფესიონალური პარამეტრები — გულმკერდი, წელი, თეძოები',
-'size.rec': 'დროპის რეკომენდებული ზომა:', 'size.note': 'თავისუფალი ოვერსაიზ პოშივი. ზომები S-დან 2XL-მდე.',
+'size.rec': 'პაკეტის რეკომენდებული ზომა:', 'size.note': 'თავისუფალი ოვერსაიზ პოშივი. ზომები S-დან 2XL-მდე.',
 'cart.copy': 'შეკვეთის კოპირება და @youwear-ის გახსნა ↗'
 };
 I18N.zh = {
-'nav.tv': '电视录像机', 'nav.reel': '开盘机', 'nav.drop': '第一弹', 'nav.archive': '档案', 'nav.events': '活动',
+'nav.tv': '电视录像机', 'nav.reel': '开盘机', 'nav.drop': '套装 01', 'nav.archive': '档案', 'nav.events': '活动',
 'nav.cart': '购物车', 'nav.order': '下单',
-'hero.slogan': '我们创造 — 你来穿。', 'hero.btnDrop': '查看系列 ↓', 'hero.btnTape': '播放磁带 ▶',
-'sec.catalog': '01 / 目录 // 全球配送 — 全部系列',
+'hero.slogan': '我们创造 — 你来穿。', 'hero.btnDrop': '查看套装 ↓', 'hero.btnTape': '播放磁带 ▶',
+'sec.catalog': '01 / 目录 // 全球配送 — 全部套装',
 'sec.about': '02 / 关于我们 // 瑟克特夫卡尔 UNDERGROUND', 'sec.order': '03 / 提交订单',
 'sec.archive': '04 / 街头档案 — LOOKBOOK', 'sec.wall': '07 / 城市墙 — WALL 11',
-'sec.tv': '05 / FUNAI 电视录像一体机 — VHS', 'sec.audio': '06 / 开盘机 YW-11 — 磁带 A/B',
+'tab.lookbook': 'LOOKBOOK', 'tab.dvory': '78 号院', 'tab.collab': 'DRZ + TREND',
+'sec.tv': '05 / FUNAI 电视录像一体机 — VHS',
 'sec.events': '活动 — 我们去过的地方（额外档案）',
 'filter.all': '全部', 'filter.in': '有货', 'filter.pre': '预订',
 'size.title': '互动选码 — 5 秒找到你的尺码',
@@ -145,7 +164,8 @@ I18N.su = {
 'sec.catalog': '01 / 𒁕𒊑 — 𒆠𒂗𒂠',
 'sec.about': '02 / 𒈾𒈨 — SYKTYVKAR UNDERGROUND', 'sec.order': '03 / 𒁲𒁕 𒈬𒍑',
 'sec.archive': '04 / 𒌓𒁕 — LOOKBOOK', 'sec.wall': '07 / 𒂍𒁕 — WALL 11',
-'sec.tv': '05 / 𒂷 — FUNAI', 'sec.audio': '06 / 𒂷 — YW-11',
+'tab.lookbook': 'LOOKBOOK', 'tab.dvory': '𒂍 78', 'tab.collab': 'DRZ + TREND',
+'sec.tv': '05 / 𒂷 — FUNAI',
 'sec.events': '𒂍𒋗 — 𒆠 (𒌓𒁕)',
 'filter.all': '𒀀𒈾', 'filter.in': '𒈬𒍑', 'filter.pre': '𒁲𒁕',
 'size.title': '𒈾 𒈬𒍑 — 𒆠 5 𒂆',
@@ -246,6 +266,12 @@ status.classList.remove('warn');
 }
 function playTape() {
 clickSFX();
+/* плёнка и видео в экране бумбокса не звучат одновременно */
+const boomVid = document.getElementById('boomVideo');
+if (boomVid && boomVid.paused === false && typeof boomVid.pause === 'function') {
+boomVid.pause();
+boomPlayBtnUI(false);
+}
 if (!audioEl.src || !audioEl.src.includes(TAPES[currentSide].src)) {
 audioEl.src = TAPES[currentSide].src;
 }
@@ -309,112 +335,6 @@ tl.style.width = left + '%';
 tl.style.height = left + '%';
 tr.style.width = right + '%';
 tr.style.height = right + '%';
-}
-function toggleReelDeck() {
-const deck = document.getElementById('reelDeck');
-if (!deck) return;
-const collapsed = deck.classList.toggle('collapsed');
-const btn = document.getElementById('reelCollapseBtn');
-if (btn) btn.textContent = collapsed ? '▴' : '▾';
-try { localStorage.setItem('yw_reel_min', collapsed ? '1' : '0'); } catch (e) {}
-}
-function initReelDeck() {
-try {
-if (localStorage.getItem('yw_reel_min') === '1') {
-const deck = document.getElementById('reelDeck');
-if (deck) deck.classList.add('collapsed');
-const btn = document.getElementById('reelCollapseBtn');
-if (btn) btn.textContent = '▴';
-}
-} catch (e) {}
-}
-/* ==== Бобинник: перетаскивание (по умолчанию едет за тобой, можно оставить на месте) ==== */
-let reelDrag = null;
-function reelSavedPos() {
-try {
-const raw = JSON.parse(localStorage.getItem('yw_reel_pos') || 'null');
-if (raw && typeof raw.x === 'number' && typeof raw.y === 'number') return raw;
-} catch (e) {}
-return null;
-}
-function applyReelPos() {
-const deck = document.getElementById('reelDeck');
-if (!deck) return;
-const pos = reelSavedPos();
-if (pos) {
-deck.classList.add('pinned');
-deck.style.position = 'absolute';
-deck.style.right = 'auto';
-deck.style.left = Math.max(0, Math.round(pos.x)) + 'px';
-deck.style.top = Math.max(0, Math.round(pos.y)) + 'px';
-deck.title = 'Нажми, чтобы плеер снова ездил с тобой';
-} else {
-deck.classList.remove('pinned', 'dragging');
-deck.style.position = '';
-deck.style.left = '';
-deck.style.top = '';
-deck.style.right = '';
-deck.title = 'Перетащи плеер в любое место — он там останется';
-}
-}
-function redockReel() {
-try { localStorage.removeItem('yw_reel_pos'); } catch (e) {}
-applyReelPos();
-}
-function initReelDrag() {
-const deck = document.getElementById('reelDeck');
-if (!deck || typeof deck.addEventListener !== 'function') return;
-applyReelPos();
-deck.addEventListener('pointerdown', (ev) => {
-// по кнопкам и бобинам — обычный клик, не перетаскивание
-let node = ev.target;
-while (node && node !== deck) {
-const tg = node.tagName ? String(node.tagName).toLowerCase() : '';
-if (tg === 'button' || (tg === 'div' && node.classList && node.classList.contains('reel'))) return;
-node = node.parentNode;
-}
-if (typeof ev.button === 'number' && ev.button !== 0) return;
-const r = deck.getBoundingClientRect ? deck.getBoundingClientRect() : { left: 0, top: 0 };
-reelDrag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, startX: ev.clientX, startY: ev.clientY, moved: false };
-if (deck.setPointerCapture && ev.pointerId !== undefined) { try { deck.setPointerCapture(ev.pointerId); } catch (e) {} }
-});
-deck.addEventListener('pointermove', (ev) => {
-if (!reelDrag) return;
-const dist = Math.abs(ev.clientX - reelDrag.startX) + Math.abs(ev.clientY - reelDrag.startY);
-if (!reelDrag.moved && dist < 5) return;
-reelDrag.moved = true;
-deck.classList.add('dragging');
-deck.classList.remove('pinned');
-deck.style.position = 'fixed';
-deck.style.right = 'auto';
-const vw = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1024;
-const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 768;
-deck.style.left = Math.max(0, Math.min(vw - 60, ev.clientX - reelDrag.dx)) + 'px';
-deck.style.top = Math.max(0, Math.min(vh - 40, ev.clientY - reelDrag.dy)) + 'px';
-});
-const endDrag = () => {
-if (!reelDrag) return;
-const moved = reelDrag.moved;
-reelDrag = null;
-deck.classList.remove('dragging');
-if (moved) {
-const r = deck.getBoundingClientRect ? deck.getBoundingClientRect() : { left: 0, top: 0 };
-const sx = typeof window !== 'undefined' && window.scrollX ? window.scrollX : 0;
-const sy = typeof window !== 'undefined' && window.scrollY ? window.scrollY : 0;
-const x = Math.round(r.left + sx), y = Math.round(r.top + sy);
-deck.classList.add('pinned');
-deck.style.position = 'absolute';
-deck.style.right = 'auto';
-deck.style.left = x + 'px';
-deck.style.top = y + 'px';
-try { localStorage.setItem('yw_reel_pos', JSON.stringify({ x, y })); } catch (e) {}
-deck.title = 'Нажми, чтобы плеер снова ездил с тобой';
-} else if (deck.classList.contains('pinned')) {
-redockReel();                                    // клик по закреплённому плееру — вернуть «к себе»
-}
-};
-deck.addEventListener('pointerup', endDrag);
-deck.addEventListener('pointercancel', endDrag);
 }
 audioEl.addEventListener('timeupdate', () => {
 const m = String(Math.floor(audioEl.currentTime / 60)).padStart(2, '0');
@@ -625,15 +545,15 @@ cartAlert(msg);
 function updateCartCount() {
 document.getElementById('cartCount').textContent = cartTotalQty();
 }
-function openCart() {
-const box = document.getElementById('cartItems');
+function fillCartBox(box) {
+if (!box) return 0;
 box.innerHTML = '';
 if (!cart.length) {
 const empty = el('div', '', 'Корзина пока пуста.');
 empty.style.cssText = 'color:var(--muted);font-size:13px;padding:12px 0;';
 box.appendChild(empty);
-document.getElementById('cartTotal').textContent = 'Итого: 0 ₽';
-} else {
+return 0;
+}
 let sum = 0;
 cart.forEach((item, idx) => {
 const q = item.qty || 1;
@@ -655,9 +575,19 @@ right.append(pSpan, delBtn);
 row.append(left, right);
 box.appendChild(row);
 });
-document.getElementById('cartTotal').textContent = 'Итого: ' + sum.toLocaleString('ru-RU') + ' ₽';
+return sum;
 }
-document.getElementById('copyFeedback').textContent = '';
+/* корзина рисуется в двух местах: в секции #cart и в модалке корзины (раньше модалка оставалась пустой) */
+function openCart() {
+const sum = fillCartBox(document.getElementById('cartItems'));
+fillCartBox(document.getElementById('cartItemsModal'));
+const money = sum.toLocaleString('ru-RU') + ' ₽';
+const totalSection = document.getElementById('cartTotal');       // в разметке перед ним уже стоит «Итого:»
+if (totalSection) totalSection.textContent = money;
+const totalModal = document.getElementById('cartTotalModal');    // тут «Итого:» внутри самого элемента
+if (totalModal) totalModal.textContent = 'Итого: ' + money;
+const fb = document.getElementById('copyFeedback');
+if (fb) fb.textContent = '';
 openModal('cartModal');
 }
 function removeCartItem(idx) {
@@ -782,17 +712,22 @@ pick(hips, [92, 100, 108, 116]));
 }
 document.getElementById('recSizeText').textContent = SIZE_ROW[Math.min(idx, 4)];
 }
-function renderLookbook() {
-const grid = document.getElementById('lookbookGrid');
+/* одна сетка-галерея: клик по фото открывает лайтбокс и листает все фото этой подборки */
+function renderPhotoSet(gridId, list) {
+const grid = document.getElementById(gridId);
+if (!grid || !Array.isArray(list)) return;
 grid.innerHTML = '';
-LOOKBOOK.forEach(l => {
+const photoList = list.map(x => ({ src: x.img, caption: x.tag + ' — ' + x.item }));
+list.forEach(l => {
 const card = el('div', 'look-item');
-card.onclick = () => openPhoto(l.img, l.tag + ' — ' + l.item, LOOKBOOK.map(x => ({ src: x.img, caption: x.tag + ' — ' + x.item })));
+if (l.ratio) card.style.aspectRatio = l.ratio;   // горизонтальный кадр (баннер) не режем под 3:4
+card.onclick = () => openPhoto(l.img, l.tag + ' — ' + l.item, photoList);
 const img = el('img');
 img.src = l.img;
 img.alt = l.tag;
 img.loading = 'lazy';
 img.decoding = 'async';
+if (l.pos) img.style.objectPosition = l.pos;      // горизонтальный кадр — показываем ту часть, где герой
 const tagBar = el('div', 'look-tag');
 const s1 = el('span', '', l.tag);
 const s2 = el('span', '', l.item);
@@ -801,6 +736,29 @@ tagBar.append(s1, s2);
 card.append(img, tagBar);
 grid.appendChild(card);
 });
+}
+function renderLookbook() { renderPhotoSet('lookbookGrid', LOOKBOOK); }
+function renderCollab() { renderPhotoSet('collabGrid', COLLAB); }
+function renderDvory78() { renderPhotoSet('dvoryGrid', DVORY78); }
+/* вкладки внутри 04 «Уличный архив»: LOOKBOOK / ДВОРЫ 78 / DRZ + TREND */
+const ARCHIVE_TABS = { lookbook: 'lookbookGrid', dvory: 'dvoryGrid', collab: 'collabGrid' };
+let archiveTab = 'lookbook';
+function showArchiveTab(name) {
+const key = ARCHIVE_TABS[name] ? name : 'lookbook';
+archiveTab = key;
+Object.keys(ARCHIVE_TABS).forEach(k => {
+const grid = document.getElementById(ARCHIVE_TABS[k]);
+if (grid) grid.hidden = k !== key;
+});
+const bar = document.getElementById('archiveTabs');
+const tabs = bar && bar.children ? bar.children : [];
+for (let i = 0; i < tabs.length; i++) {
+const b = tabs[i];
+if (!b || !b.classList) continue;
+const set = b.getAttribute ? b.getAttribute('data-set') : '';
+b.classList.toggle('active', set === key);
+}
+return key;
 }
 function renderEvents() {
 const grid = document.getElementById('eventsGrid');
@@ -814,6 +772,7 @@ img.src = ev.img;
 img.alt = ev.title;
 img.loading = 'lazy';
 img.decoding = 'async';
+if (ev.ratio) img.style.aspectRatio = ev.ratio;   // горизонтальные кадры не режем под 3:4
 const body = el('div', 'event-body');
 body.append(el('div', 'event-title', ev.title), el('div', 'event-date', ev.date), el('p', 'event-desc', ev.desc));
 card.append(img, body);
@@ -858,7 +817,7 @@ openModal('photoModal');
 /* ==== Стена: только кирпич + рисование баллоном/маркером (без регистрации, тегов и гифок) ==== */
 const PAINT_LIMITS = { strokes: 60, points: 260 };
 let wallStrokes = [];
-let brushColor = '#f4f4f6';
+let brushColor = '#1d4ed8';
 let brushSize = 16;
 let painting = false;
 let curStroke = null;
@@ -969,7 +928,8 @@ cv.addEventListener('pointerleave', finishStroke);
 }
 function toggleVHS() {
 document.body.classList.toggle('vhs-mode');
-document.getElementById('vhsToggle').classList.toggle('active');
+const btn = document.getElementById('vhsToggle');                // кнопки VHS в меню больше нет — не падаем
+if (btn && btn.classList) btn.classList.toggle('active');
 }
 function toggleXray() {
 const html = document.documentElement;
@@ -990,21 +950,15 @@ document.getElementById('xrayToggle').classList.toggle('active');
 let activeTape = VHS_TAPES[0];
 const vhsVideo = document.getElementById('vhsVideo');
 function renderVhsLists() {
-/* Список кассет рисуем в двух местах: в видаке (#vhsTapes) и в модалке плеера (#vhsTapesModal) */
-const lists = [document.getElementById('vhsTapes'), document.getElementById('vhsTapesModal')].filter(Boolean);
-lists.forEach(list => {
+/* Список кассет — в модалке плеера (#vhsTapesModal); в видаке списка нет, там кнопка «⏭ КАНАЛ» */
+const list = document.getElementById('vhsTapesModal');
+if (!list) return;
 list.innerHTML = '';
-const inDeck = list.id === 'vhsTapes';
 VHS_TAPES.forEach(t => {
-const isLoaded = !!(vhsTape && vhsTape.id === t.id);
-const cls = 'tape-btn' + (t.id === activeTape.id ? ' active' : '') + (inDeck && isLoaded ? ' loaded' : '');
-const b = el('button', cls, (inDeck && isLoaded ? '⏏ ' : '') + t.title);
-b.onclick = () => {
-if (inDeck) { insertVhsTape(t); return; }
-selectVHSTape(t.id);
-};
+const cls = 'tape-btn' + (t.id === activeTape.id ? ' active' : '');
+const b = el('button', cls, t.title);
+b.onclick = () => selectVHSTape(t.id);
 list.appendChild(b);
-});
 });
 }
 function openVHS() {
@@ -1057,7 +1011,7 @@ tvSetOsd('FUNAI');
 tvLed(false);
 }
 let vhsTape = null;
-let secretUnlocked = false;   // код 11 — открыто всё «доп» (VHS, бобинник, стена, архив файлов, мероприятия)
+let secretUnlocked = false;   // код 11 — открыто всё «доп» (VHS, бумбокс-плеер, стена, архив файлов, мероприятия)
 let archiveUnlocked = false;  // любой другой код — открыт только уличный архив (lookbook)
 function vhsPlayBtnUI(on) {
 const b = document.getElementById('vhsPlayBtn');
@@ -1147,7 +1101,7 @@ for (let i = 0; i < list.children.length; i++) {
 list.children[i].classList.toggle('active', i === activeTape.id);
 }
 }
-/* ==== Архив файлов: что крутить в видеодвойке (видео + фото архива) ==== */
+/* ==== Архив файлов: что крутить в строке бумбокса (видео + фото архива) ==== */
 function tvShowPhoto(src, osd) {
 const screen = document.getElementById('tvScreen');
 const video = document.getElementById('tvVideo');
@@ -1171,6 +1125,8 @@ const list = [];
 VHS_TAPES.forEach(t => list.push({ kind: 'vhs', label: 'КАССЕТА ' + (t.short || t.title), tape: t }));
 list.push({ kind: 'efir', label: 'ЭФИР · ТИЗЕР', src: 'media/video/teaser.mp4?v=2' });
 LOOKBOOK.forEach(l => list.push({ kind: 'photo', label: 'АРХИВ ' + l.tag + ' — ' + l.item, src: l.img }));
+COLLAB.forEach(l => list.push({ kind: 'photo', label: l.tag + ' — ' + l.item, src: l.img }));
+DVORY78.forEach(l => list.push({ kind: 'photo', label: l.tag + ' — ' + l.item, src: l.img }));
 if (secretUnlocked) EVENTS.forEach(e => list.push({ kind: 'photo', label: 'ДОП. АРХИВ // ' + e.title, src: e.img }));
 return list;
 }
@@ -1212,33 +1168,45 @@ const found = items.findIndex(x => x.kind === it.kind && x.label === it.label);
 if (found >= 0) currentFileIndex = found;
 const box = document.getElementById('filesBox');
 if (box) box.open = false;                 // список сворачивается — строки не дрожат под курсором
-if (it.kind === 'vhs') insertVhsTape(it.tape);   // кассета вставляется в видак, а играет плавающий FUNAI
-tvFloatOpen(it);                                  // FUNAI «срывается» к тебе плавающим плеером (как бобинник)
+if (it.kind === 'vhs') insertVhsTape(it.tape);   // кассета вставляется в видак, а крутится в строке бумбокса
+boomOpen(it);                                     // файл включается в бумбоксе в конце страницы (видео и фото идут непрерывно)
 const n = currentFileIndex >= 0 ? (currentFileIndex + 1) + '/' + items.length + ' · ' : '';
 if (n) vhsStatus('ФАЙЛ ' + n + ' — ЛИСТАЙ СТРЕЛКАМИ ← →');
 }
-/* ==== Плавающий плеер FUNAI: едет за тобой, как бобинник; можно перетащить и закрепить ==== */
-let tvFloatCurrent = null;
-function tvFloatEl() { return document.getElementById('tvFloat'); }
-function tvFloatPlayBtnUI(on) {
-const b = document.getElementById('tvFloatPlayBtn');
+/* ==== БУМБОКС-ПЛЕЕР: блок во всю ширину в конце страницы (сразу после 08, над Telegram) ====
+   Экран — кинескоп телевизора: крутит видео и фото НЕПРЕРЫВНО (файл кончился — включается следующий).
+   Кнопки — бумбокс: катушки SIDE A/B, ▶ ■ ⇄ (плёнка), плюс ‹ ▶ ■ › для файлов, ⛶ на весь экран,
+   ⤓ отцепить/вернуть на место, ▾ свернуть, ✕ закрыть. Отцепленный бумбокс (fixed) можно утащить куда угодно. */
+let boomCurrent = null;
+let boomTimer = null;
+const BOOM_PHOTO_MS = 5000;                 // фото в эфире держится 5 секунд, потом идёт следующее
+function boomEl() { return document.getElementById('boomboxBar'); }
+function boomPlayBtnUI(on) {
+const b = document.getElementById('boomPlayBtn');
 if (b) b.textContent = on ? '❚❚' : '▶';
 }
-function tvFloatOpen(it) {
-const box = tvFloatEl();
+function boomClearTimer() {
+if (boomTimer) { try { clearTimeout(boomTimer); } catch (e) {} boomTimer = null; }
+}
+function boomSetTitle(text) {
+const t = document.getElementById('boomTitle');
+if (t) t.textContent = text || '';
+}
+function boomOpen(it) {
+const box = boomEl();
 if (!box || !it) return;
-tvFloatCurrent = it;
+boomCurrent = it;
 box.hidden = false;
-const screen = document.getElementById('tvFloatScreen');
-const video = document.getElementById('tvFloatVideo');
-const photo = document.getElementById('tvFloatPhoto');
-const osd = document.getElementById('tvFloatOsd');
-const title = document.getElementById('tvFloatTitle');
-const st = document.getElementById('tvFloatStatic');
-if (title) title.textContent = it.label || '';
+const screen = document.getElementById('boomScreen');
+const video = document.getElementById('boomVideo');
+const photo = document.getElementById('boomPhoto');
+const osd = document.getElementById('boomOsd');
+const st = document.getElementById('boomStatic');
 const total = buildFileList().length;
 const n = currentFileIndex >= 0 ? (currentFileIndex + 1) + '/' + total : '';
+boomSetTitle((it.label || '') + (n ? '  ·  ' + n : ''));
 if (!screen) return;
+boomClearTimer();
 if (it.kind === 'photo') {
 if (video && typeof video.pause === 'function') video.pause();
 screen.classList.remove('noise-mode');
@@ -1247,12 +1215,15 @@ screen.removeAttribute('data-playing');
 if (photo) photo.src = it.src;
 if (st) st.classList.remove('active');
 if (osd) osd.textContent = 'АРХИВ ' + n;
-tvFloatPlayBtnUI(false);
+boomPlayBtnUI(false);
+// фото — не видео: держим его на экране и само идём к следующему файлу
+boomTimer = setTimeout(() => { boomTimer = null; if (boomCurrent === it) boomStep(1); }, BOOM_PHOTO_MS);
 return;
 }
 screen.classList.remove('photo-mode', 'noise-mode');
 screen.setAttribute('data-playing', 'true');
 if (st) st.classList.remove('active');
+if (isPlaying) stopTape(true);          // видео в экране — плёнка молчит
 if (video) {
 const src = it.kind === 'vhs' ? (it.tape && it.tape.src) : it.src;
 if (src && video.src !== src) video.src = src;
@@ -1263,138 +1234,185 @@ if (typeof video.play === 'function') { const p = video.play(); if (p && p.catch
 if (osd) osd.textContent = it.kind === 'vhs'
 ? 'PLAY ▶ ' + String((it.tape && it.tape.title) || '').toUpperCase()
 : 'ЭФИР // YOU WEAR';
-tvFloatPlayBtnUI(true);
+boomPlayBtnUI(true);
 }
-function tvFloatTogglePlay() {
-const video = document.getElementById('tvFloatVideo');
+function boomTogglePlay() {
+const video = document.getElementById('boomVideo');
 if (!video) return;
-if (video.paused === false) { if (typeof video.pause === 'function') video.pause(); tvFloatPlayBtnUI(false); return; }
-if (tvFloatCurrent && tvFloatCurrent.kind === 'photo') return;
+if (video.paused === false) { if (typeof video.pause === 'function') video.pause(); boomPlayBtnUI(false); return; }
+if (boomCurrent && boomCurrent.kind === 'photo') return;
 const p = typeof video.play === 'function' ? video.play() : null;
 if (p && p.catch) p.catch(() => {});
-tvFloatPlayBtnUI(true);
+boomPlayBtnUI(true);
 }
-function tvFloatStop() {
-const video = document.getElementById('tvFloatVideo');
+function boomStop() {
+boomClearTimer();
+const video = document.getElementById('boomVideo');
 if (video && typeof video.pause === 'function') video.pause();
-const screen = document.getElementById('tvFloatScreen');
+const screen = document.getElementById('boomScreen');
 if (screen) {
 screen.removeAttribute('data-playing');
 screen.classList.remove('photo-mode');
 screen.classList.add('noise-mode');
 }
-const st = document.getElementById('tvFloatStatic');
+const st = document.getElementById('boomStatic');
 if (st) st.classList.add('active');
-const osd = document.getElementById('tvFloatOsd');
+const osd = document.getElementById('boomOsd');
 if (osd) osd.textContent = 'STOP ■';
-tvFloatPlayBtnUI(false);
+boomPlayBtnUI(false);
 }
-function tvFloatStep(delta) { stepFile(delta); }
-function closeTvFloat() {
-const video = document.getElementById('tvFloatVideo');
+function boomStep(delta) { stepFile(delta); }
+function closeBoom() {
+boomClearTimer();
+const video = document.getElementById('boomVideo');
 if (video && typeof video.pause === 'function') video.pause();
-const box = tvFloatEl();
+const box = boomEl();
 if (box) box.hidden = true;
 }
-function toggleTvFloat() {
-const box = tvFloatEl();
+function toggleBoom() {
+const box = boomEl();
 if (!box) return;
 const collapsed = box.classList.toggle('collapsed');
-const btn = document.getElementById('tvFloatMinBtn');
+const btn = document.getElementById('boomMinBtn');
 if (btn) btn.textContent = collapsed ? '▴' : '▾';
-try { localStorage.setItem('yw_tvfloat_min', collapsed ? '1' : '0'); } catch (e) {}
+try { localStorage.setItem('yw_boom_min', collapsed ? '1' : '0'); } catch (e) {}
 }
-let tvFloatDrag = null;
-function tvFloatSavedPos() {
+/* экран на весь экран: настоящий fullscreen, а если браузер не даёт — тот же экран поверх страницы */
+function boomFullscreen() {
+const screen = document.getElementById('boomScreen');
+if (!screen) return;
+const doc = typeof document !== 'undefined' ? document : null;
+if (doc && doc.fullscreenElement) { if (doc.exitFullscreen) doc.exitFullscreen(); return; }
+if (doc && doc.webkitFullscreenElement) { if (doc.webkitExitFullscreen) doc.webkitExitFullscreen(); return; }
+if (screen.requestFullscreen) {
+const p = screen.requestFullscreen();
+if (p && p.catch) p.catch(() => screen.classList.toggle('boom-fs'));
+return;
+}
+if (screen.webkitRequestFullscreen) { screen.webkitRequestFullscreen(); return; }
+screen.classList.toggle('boom-fs');
+}
+/* ---- отцепление бумбокса: по умолчанию стоит на месте в конце страницы; можно отцепить и утащить куда угодно ---- */
+let boomDrag = null;
+function boomSavedPos() {
 try {
-const raw = JSON.parse(localStorage.getItem('yw_tvfloat_pos') || 'null');
+const raw = JSON.parse(localStorage.getItem('yw_boom_pos') || 'null');
 if (raw && typeof raw.x === 'number' && typeof raw.y === 'number') return raw;
 } catch (e) {}
 return null;
 }
-function applyTvFloatPos() {
-const box = tvFloatEl();
+function boomViewport() {
+const vw = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1024;
+const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 768;
+return { vw, vh, w: Math.min(600, vw - 16) };
+}
+function applyBoomPos() {
+const box = boomEl();
 if (!box) return;
-const pos = tvFloatSavedPos();
+const pos = boomSavedPos();
 if (pos) {
-box.classList.add('pinned');
-box.style.position = 'absolute';
+// отцеплен: fixed — остаётся на экране там, куда его утащили
+const v = boomViewport();
+box.classList.add('floating', 'pinned');
+box.style.position = 'fixed';
+box.style.left = Math.max(0, Math.min(v.vw - v.w, Math.round(pos.x))) + 'px';
+box.style.top = Math.max(0, Math.min(v.vh - 60, Math.round(pos.y))) + 'px';
 box.style.right = 'auto';
-box.style.left = Math.max(0, Math.round(pos.x)) + 'px';
-box.style.top = Math.max(0, Math.round(pos.y)) + 'px';
-box.title = 'Нажми, чтобы плеер снова ездил с тобой';
+box.style.bottom = 'auto';
+box.style.width = '';
+box.title = 'Нажми, чтобы вернуть бумбокс на место в конце страницы';
 } else {
-box.classList.remove('pinned', 'dragging');
+// по умолчанию — на месте в конце страницы (в потоке)
+box.classList.remove('floating', 'pinned', 'dragging');
 box.style.position = '';
 box.style.left = '';
 box.style.top = '';
 box.style.right = '';
-box.title = 'Перетащи плеер в любое место — он там останется';
+box.style.bottom = '';
+box.style.width = '';
+box.title = 'Потяни бумбокс — отцепится и останется где оставишь';
 }
+const dockBtn = document.getElementById('boomDockBtn');
+if (dockBtn) dockBtn.textContent = pos ? '⤒' : '⤓';
 }
-function initTvFloat() {
+function dockBoom() {
+try { localStorage.removeItem('yw_boom_pos'); } catch (e) {}
+applyBoomPos();
+}
+function toggleBoomDock() {
+const box = boomEl();
+if (!box) return;
+if (box.classList.contains('pinned')) { dockBoom(); return; }      // уже отцеплен — вернуть на место
+const v = boomViewport();
+const x = Math.max(8, Math.round((v.vw - v.w) / 2));
+const y = Math.max(8, Math.round(v.vh * 0.28));
+try { localStorage.setItem('yw_boom_pos', JSON.stringify({ x, y })); } catch (e) {}
+applyBoomPos();
+}
+function initBoom() {
+const box = boomEl();
+if (!box) return;
 try {
-if (localStorage.getItem('yw_tvfloat_min') === '1') {
-const box = tvFloatEl();
-if (box) box.classList.add('collapsed');
-const btn = document.getElementById('tvFloatMinBtn');
+if (localStorage.getItem('yw_boom_min') === '1') {
+box.classList.add('collapsed');
+const btn = document.getElementById('boomMinBtn');
 if (btn) btn.textContent = '▴';
 }
 } catch (e) {}
-applyTvFloatPos();
+applyBoomPos();
+const video = document.getElementById('boomVideo');
+if (video && typeof video.addEventListener === 'function') {
+// видео кончилось — сразу включается следующий файл (плёнка/фото идут непрерывно)
+video.addEventListener('ended', () => { if (boomCurrent && boomCurrent.kind !== 'photo') boomStep(1); });
 }
-function initTvFloatDrag() {
-const box = tvFloatEl();
-if (!box || typeof box.addEventListener !== 'function') return;
+if (typeof box.addEventListener !== 'function') return;
 box.addEventListener('pointerdown', (ev) => {
+// кнопки, экран и катушки — обычные клики, не перетаскивание
 let node = ev.target;
 while (node && node !== box) {
 const tg = node.tagName ? String(node.tagName).toLowerCase() : '';
-if (tg === 'button' || tg === 'video') return;     // кнопки и видео — не перетаскивание
+if (tg === 'button' || tg === 'video' || tg === 'img') return;
+if (node.classList && (node.classList.contains('reel') || node.classList.contains('boom-screen'))) return;
 node = node.parentNode;
 }
 if (typeof ev.button === 'number' && ev.button !== 0) return;
-const r = box.getBoundingClientRect ? box.getBoundingClientRect() : { left: 0, top: 0 };
-tvFloatDrag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, startX: ev.clientX, startY: ev.clientY, moved: false };
+const r = box.getBoundingClientRect ? box.getBoundingClientRect() : { left: 0, top: 0, width: 470 };
+boomDrag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, startX: ev.clientX, startY: ev.clientY, moved: false };
 if (box.setPointerCapture && ev.pointerId !== undefined) { try { box.setPointerCapture(ev.pointerId); } catch (e) {} }
 });
 box.addEventListener('pointermove', (ev) => {
-if (!tvFloatDrag) return;
-const dist = Math.abs(ev.clientX - tvFloatDrag.startX) + Math.abs(ev.clientY - tvFloatDrag.startY);
-if (!tvFloatDrag.moved && dist < 5) return;
-tvFloatDrag.moved = true;
-box.classList.add('dragging');
+if (!boomDrag) return;
+const dist = Math.abs(ev.clientX - boomDrag.startX) + Math.abs(ev.clientY - boomDrag.startY);
+if (!boomDrag.moved && dist < 6) return;
+boomDrag.moved = true;
+box.classList.add('dragging', 'floating');
 box.classList.remove('pinned');
 box.style.position = 'fixed';
 box.style.right = 'auto';
+box.style.bottom = 'auto';
 const vw = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1024;
 const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 768;
-box.style.left = Math.max(0, Math.min(vw - 60, ev.clientX - tvFloatDrag.dx)) + 'px';
-box.style.top = Math.max(0, Math.min(vh - 40, ev.clientY - tvFloatDrag.dy)) + 'px';
+const w = Math.min(600, vw - 16);
+box.style.width = w + 'px';
+box.style.left = Math.max(0, Math.min(vw - w, ev.clientX - Math.min(boomDrag.dx, w - 40))) + 'px';
+box.style.top = Math.max(0, Math.min(vh - 60, ev.clientY - boomDrag.dy)) + 'px';
 });
-const endDrag = () => {
-if (!tvFloatDrag) return;
-const moved = tvFloatDrag.moved;
-tvFloatDrag = null;
+const endBoomDrag = () => {
+if (!boomDrag) return;
+const moved = boomDrag.moved;
+boomDrag = null;
 box.classList.remove('dragging');
 if (moved) {
 const r = box.getBoundingClientRect ? box.getBoundingClientRect() : { left: 0, top: 0 };
-const sx = typeof window !== 'undefined' && window.scrollX ? window.scrollX : 0;
-const sy = typeof window !== 'undefined' && window.scrollY ? window.scrollY : 0;
-const x = Math.round(r.left + sx), y = Math.round(r.top + sy);
-box.classList.add('pinned');
-box.style.position = 'absolute';
-box.style.right = 'auto';
-box.style.left = x + 'px';
-box.style.top = y + 'px';
-try { localStorage.setItem('yw_tvfloat_pos', JSON.stringify({ x, y })); } catch (e) {}
+const x = Math.round(r.left), y = Math.round(r.top);      // бумбокс fixed: координаты окна
+try { localStorage.setItem('yw_boom_pos', JSON.stringify({ x, y })); } catch (e) {}
+applyBoomPos();
 } else if (box.classList.contains('pinned')) {
-try { localStorage.removeItem('yw_tvfloat_pos'); } catch (e) {}
-applyTvFloatPos();                              // клик по закреплённому плееру — вернуть «к себе»
+dockBoom();                                  // клик по отцепленному бумбоксу — вернуть его на место
 }
 };
-box.addEventListener('pointerup', endDrag);
-box.addEventListener('pointercancel', endDrag);
+box.addEventListener('pointerup', endBoomDrag);
+box.addEventListener('pointercancel', endBoomDrag);
 }
 function initFileKeys() {
 if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return;
@@ -1478,6 +1496,8 @@ function applyMute() {
 const btn = document.getElementById('muteBtn');
 if (btn) btn.classList.toggle('muted', soundMuted);
 if (audioEl) audioEl.muted = soundMuted;
+const boom = document.getElementById('boomVideo');
+if (boom) boom.muted = soundMuted;
 const tv = document.getElementById('tvVideo');
 if (tv) tv.muted = soundMuted;
 const vv = document.getElementById('vhsVideo');
@@ -1491,9 +1511,9 @@ applyMute();
 /* любой введённый код открывает уличный архив (lookbook); код 11 открывает ещё и остальное:
    видеодвойка, бобинник, стена города, архив файлов, мероприятия */
 const SECRET_CODE = '11';
-const SECRET_IDS = ['tv', 'audio', 'files', 'reelDeck', 'events', 'wall'];
+const SECRET_IDS = ['tv', 'files', 'boomboxBar', 'events', 'wall'];
 function applySecretState() {
-const arc = document.getElementById('archive');
+const arc = document.getElementById('archive');   // 04 / уличный архив (лукбук + Дворы 78 + DRZ + TREND)
 if (arc) arc.hidden = !(archiveUnlocked || secretUnlocked);
 SECRET_IDS.forEach(id => {
 const node = document.getElementById(id);
@@ -1501,19 +1521,64 @@ if (node) node.hidden = !secretUnlocked;
 });
 const evLink = document.getElementById('navEvents');
 if (evLink) evLink.setAttribute('href', secretUnlocked ? '#events' : '#secret');
-const wallLink = document.getElementById('navWall');
-if (wallLink) wallLink.setAttribute('href', secretUnlocked ? '#wall' : '#secret');
-const wallFoot = document.getElementById('navWallFoot');
-if (wallFoot) wallFoot.setAttribute('href', secretUnlocked ? '#wall' : '#secret');
 const btn = document.getElementById('secretOpenBtn');
 if (btn) btn.style.display = secretUnlocked ? 'inline-block' : 'none';
 renderFilesList();
 if (secretUnlocked) sizePaintCanvas();
 }
+/* ==== Регистрация: код доступа можно ввести только после неё ==== */
+const REG_LIMITS = { name: 40, contact: 60 };
+let regUser = null;
+function loadReg() {
+try {
+const raw = JSON.parse(localStorage.getItem('yw_reg') || 'null');
+if (raw && typeof raw.name === 'string' && raw.name.trim()) {
+return {
+name: raw.name.trim().slice(0, REG_LIMITS.name),
+contact: String(raw.contact || '').trim().slice(0, REG_LIMITS.contact)
+};
+}
+} catch (e) {}
+return null;
+}
+function regUI() {
+const regBox = document.getElementById('secretReg');
+const codeBox = document.getElementById('secretCodeBox');
+const inp = document.getElementById('secretCode');
+if (regBox) regBox.hidden = !!regUser;
+if (codeBox) codeBox.hidden = !regUser;
+if (inp) inp.disabled = !regUser;
+}
+function registerSecret() {
+const nameEl = document.getElementById('regName');
+const contactEl = document.getElementById('regContact');
+const msg = document.getElementById('regMsg');
+const smsg = document.getElementById('secretMsg');
+const name = String((nameEl && nameEl.value) || '').trim().slice(0, REG_LIMITS.name);
+const contact = String((contactEl && contactEl.value) || '').trim().slice(0, REG_LIMITS.contact);
+const fail = (t) => { if (msg) { msg.textContent = t; msg.className = 'reg-msg bad'; } };
+if (name.length < 2) { fail('Напиши имя или ник — хотя бы 2 символа.'); return; }
+if (contact.length < 3) { fail('Оставь Telegram или телефон для связи.'); return; }
+regUser = { name: name, contact: contact };
+try { localStorage.setItem('yw_reg', JSON.stringify(regUser)); } catch (e) {}
+if (msg) { msg.textContent = ''; msg.className = 'reg-msg'; }
+regUI();
+if (smsg) {
+smsg.textContent = 'Регистрация пройдена: ' + name + '. Теперь введи код доступа.';
+smsg.className = 'code-msg ok';
+}
+const inp = document.getElementById('secretCode');
+if (inp && typeof inp.focus === 'function') inp.focus();
+}
 function checkSecretCode() {
 const inp = document.getElementById('secretCode');
 const msg = document.getElementById('secretMsg');
 if (!inp || !msg) return;
+if (!regUser) {
+msg.textContent = 'Код можно ввести только после регистрации — заполни имя и Telegram/телефон выше.';
+msg.className = 'code-msg bad';
+return;
+}
 const v = String(inp.value || '').trim();
 if (!v) {
 msg.textContent = 'Введи код доступа. Любой код открывает уличный архив, 11 — ещё и остальное.';
@@ -1524,7 +1589,7 @@ if (v === SECRET_CODE) {
 secretUnlocked = true;
 archiveUnlocked = true;
 try { localStorage.setItem('yw_secret', '1'); localStorage.setItem('yw_archive', '1'); } catch (e) {}
-msg.textContent = 'Пароль введён верно — открыто всё: уличный архив, видеодвойка, бобинник, стена города, архив файлов и доп. архив.';
+msg.textContent = 'Пароль введён верно — открыто всё: уличный архив, видеодвойка, бумбокс-плеер, стена города, архив файлов и доп. архив.';
 msg.className = 'code-msg ok';
 } else {
 secretUnlocked = false;
@@ -1536,10 +1601,12 @@ msg.className = 'code-msg bad';
 applySecretState();
 }
 function initSecret() {
+regUser = loadReg();
 try {
 if (localStorage.getItem('yw_secret') === '1') { secretUnlocked = true; archiveUnlocked = true; }
 else if (localStorage.getItem('yw_archive') === '1') archiveUnlocked = true;
 } catch (e) {}
+regUI();
 applySecretState();
 }
 function selectVHSTape(id) {
@@ -1576,14 +1643,14 @@ t.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec
 }
 renderProducts();
 renderLookbook();
+renderCollab();
+renderDvory78();
+showArchiveTab('lookbook');
 renderEvents();
 initSecret();
 initFileKeys();
 initWallPaint();
-initReelDeck();
-initReelDrag();
-initTvFloat();
-initTvFloatDrag();
+initBoom();
 applyMute();
 updateCartCount();
 updateDeckUI();
