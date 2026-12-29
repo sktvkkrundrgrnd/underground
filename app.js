@@ -44,8 +44,6 @@ const TAPES = {
 A: { side: 'SIDE A', title: 'Буйно голова', src: 'media/audio/side-a.aac' },
 B: { side: 'SIDE B', title: 'Сыктывче!?', src: 'media/audio/side-b.mp3' }
 };
-let currentSide = 'A';
-let isPlaying = false;
 const audioEl = document.getElementById('boomboxAudio');
 function el(tag, className, text) {
 const node = document.createElement(tag);
@@ -238,118 +236,9 @@ osc.start();
 osc.stop(ctx.currentTime + 0.06);
 } catch (e) {}
 }
-function updateDeckUI() {
-const status = document.getElementById('bbStatus');
-const playBtn = document.getElementById('playBtn');
-const rl = document.getElementById('reelLeft');
-const rr = document.getElementById('reelRight');
-const tn = document.getElementById('tapeTrackName');
-const badge = document.getElementById('tapeSideBadge');
-if (tn) tn.textContent = TAPES[currentSide].title;
-if (badge) badge.textContent = TAPES[currentSide].side;
-const reverse = currentSide === 'B';
-if (rl && rr) {
-rl.classList.toggle('spin', isPlaying);
-rr.classList.toggle('spin', isPlaying);
-rl.classList.toggle('rev', reverse);
-rr.classList.toggle('rev', reverse);
-}
-if (playBtn) playBtn.classList.toggle('active', isPlaying);
-if (status) {
-if (isPlaying) {
-status.textContent = 'ИГРАЕТ ' + TAPES[currentSide].side + ': ' + TAPES[currentSide].title.toUpperCase();
-} else {
-status.textContent = 'ПЛЁНКА ' + TAPES[currentSide].side + ' — ЖМИ PLAY';
-}
-status.classList.remove('warn');
-}
-}
-function playTape() {
-clickSFX();
-/* плёнка и видео в экране бумбокса не звучат одновременно */
-const boomVid = document.getElementById('boomVideo');
-if (boomVid && boomVid.paused === false && typeof boomVid.pause === 'function') {
-boomVid.pause();
-boomPlayBtnUI(false);
-}
-if (!audioEl.src || !audioEl.src.includes(TAPES[currentSide].src)) {
-audioEl.src = TAPES[currentSide].src;
-}
-isPlaying = true;
-updateDeckUI();
-const p = audioEl.play();
-if (p && p.catch) {
-p.catch(() => {
-isPlaying = false;
-updateDeckUI();
-const st = document.getElementById('bbStatus');
-if (st) {
-st.textContent = 'ОШИБКА: ПРОВЕРЬ ФАЙЛ ' + TAPES[currentSide].src;
-st.classList.add('warn');
-}
-});
-}
-}
-/* клик по бобине: левая — SIDE A (плёнка вперёд), правая — SIDE B (в обратную сторону) */
-function playSide(side) {
-if (side !== 'A' && side !== 'B') return;
-if (isPlaying && currentSide === side) { stopTape(); return; }
-const changed = currentSide !== side;
-currentSide = side;
-if (changed) {
-audioEl.src = TAPES[currentSide].src;
-const t = document.getElementById('tapeTimer');
-if (t) t.textContent = '00:00';
-updateReelTape(0);
-}
-playTape();
-}
-function stopTape(silent) {
-if (!silent) clickSFX();
-audioEl.pause();
-isPlaying = false;
-updateDeckUI();
-}
-function flipTape() {
-clickSFX();
-const wasPlaying = isPlaying;
-stopTape(true);
-currentSide = currentSide === 'A' ? 'B' : 'A';
-audioEl.src = TAPES[currentSide].src;
-const t = document.getElementById('tapeTimer');
-if (t) t.textContent = '00:00';
-updateReelTape(0);
-if (wasPlaying) playTape();
-else updateDeckUI();
-}
-/* перемотка ленты между катушками: на SIDE A лента уходит с левой катушки на правую, на SIDE B — обратно */
-function updateReelTape(progress) {
-const tl = document.getElementById('reelTapeLeft');
-const tr = document.getElementById('reelTapeRight');
-if (!tl || !tr) return;
-const p = Math.max(0, Math.min(1, Number(progress) || 0));
-const a = currentSide === 'A' ? p : 1 - p;
-const left = Math.round(92 - a * 34);
-const right = Math.round(58 + a * 34);
-tl.style.width = left + '%';
-tl.style.height = left + '%';
-tr.style.width = right + '%';
-tr.style.height = right + '%';
-}
-audioEl.addEventListener('timeupdate', () => {
-const m = String(Math.floor(audioEl.currentTime / 60)).padStart(2, '0');
-const s = String(Math.floor(audioEl.currentTime % 60)).padStart(2, '0');
-document.getElementById('tapeTimer').textContent = m + ':' + s;
-const dur = audioEl.duration || 0;
-updateReelTape(dur > 0 ? audioEl.currentTime / dur : 0);
-});
-audioEl.addEventListener('ended', () => {
-isPlaying = false;
-updateDeckUI();
-const status = document.getElementById('bbStatus');
-status.textContent = 'КОНЕЦ ' + TAPES[currentSide].side + ' — НАЖМИ «ПЕРЕВЕРНУТЬ (A/B)»';
-status.classList.add('warn');
-});
+/* плёнка SIDE A / SIDE B — теперь просто файлы в общем списке плеера (играет audioEl) */
+audioEl.addEventListener('timeupdate', () => boomUpdateProgress());
+audioEl.addEventListener('ended', () => { if (boomCurrent && boomCurrent.kind === 'music') boomStep(1); });
 /* ==== Корзина: лимиты и чистка (защита от «миллиона товаров») ==== */
 const CART_LIMITS = { maxPositions: 20, maxQtyPerItem: 10, maxTotalQty: 40, cooldownMs: 400 };
 const CART_SIZES = ['S', 'M', 'L', 'XL', '2XL'];
@@ -926,11 +815,6 @@ cv.addEventListener('pointerup', finishStroke);
 cv.addEventListener('pointercancel', finishStroke);
 cv.addEventListener('pointerleave', finishStroke);
 }
-function toggleVHS() {
-document.body.classList.toggle('vhs-mode');
-const btn = document.getElementById('vhsToggle');                // кнопки VHS в меню больше нет — не падаем
-if (btn && btn.classList) btn.classList.toggle('active');
-}
 function toggleXray() {
 const html = document.documentElement;
 const isX = html.getAttribute('data-theme') === 'xray';
@@ -947,183 +831,16 @@ html.setAttribute('data-theme', 'xray');
 }
 document.getElementById('xrayToggle').classList.toggle('active');
 }
-let activeTape = VHS_TAPES[0];
-const vhsVideo = document.getElementById('vhsVideo');
-function renderVhsLists() {
-/* Список кассет — в модалке плеера (#vhsTapesModal); в видаке списка нет, там кнопка «⏭ КАНАЛ» */
-const list = document.getElementById('vhsTapesModal');
-if (!list) return;
-list.innerHTML = '';
-VHS_TAPES.forEach(t => {
-const cls = 'tape-btn' + (t.id === activeTape.id ? ' active' : '');
-const b = el('button', cls, t.title);
-b.onclick = () => selectVHSTape(t.id);
-list.appendChild(b);
-});
-}
-function openVHS() {
-stopTape(true);
-renderVhsLists();
-loadVHSTape(activeTape);
-openModal('vhsModal');
-}
-/* ==== Видеодвойка FUNAI: экран ТВ + видак ==== */
-let tvOn = false;
-let tvMode = 'video';
-function tvSetOsd(text) {
-const osd = document.getElementById('tvOsd');
-if (osd) osd.textContent = text;
-}
-function tvLed(on) {
-const led = document.getElementById('tvLed');
-if (led) led.classList.toggle('on', !!on);
-}
-function tvShowVideo(src, osd) {
-const screen = document.getElementById('tvScreen');
-const video = document.getElementById('tvVideo');
-if (!screen || !video) return;
-tvOn = true;
-tvMode = 'video';
-screen.classList.remove('photo-mode', 'noise-mode');
-screen.setAttribute('data-playing', 'true');
-const st = document.getElementById('tvStatic');
-if (st) st.classList.remove('active');
-if (src) {
-if (video.src !== src) video.src = src;
-video.muted = soundMuted;
-video.loop = false;
-if (typeof video.play === 'function') { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
-}
-tvSetOsd(osd || 'PLAY ▶');
-tvLed(true);
-}
-function tvOff() {
-const screen = document.getElementById('tvScreen');
-const video = document.getElementById('tvVideo');
-if (!screen) return;
-tvOn = false;
-screen.removeAttribute('data-playing');
-screen.classList.remove('photo-mode', 'noise-mode');
-if (video && typeof video.pause === 'function') video.pause();
-const st = document.getElementById('tvStatic');
-if (st) st.classList.remove('active');
-tvSetOsd('FUNAI');
-tvLed(false);
-}
-let vhsTape = null;
-let secretUnlocked = false;   // код 11 — открыто всё «доп» (VHS, бумбокс-плеер, стена, архив файлов, мероприятия)
+let secretUnlocked = false;   // код 11 — открыто всё «доп» (плеер, стена, архив файлов, мероприятия)
 let archiveUnlocked = false;  // любой другой код — открыт только уличный архив (lookbook)
-function vhsPlayBtnUI(on) {
-const b = document.getElementById('vhsPlayBtn');
-if (b) b.classList.toggle('active', !!on);
-}
-function vhsStatus(text) {
-const st = document.getElementById('vhsStatus');
-if (st) st.textContent = text;
-}
-function vhsTimerReset() {
-const t = document.getElementById('vhsTimer');
-if (t) t.textContent = '00:00';
-}
-function vhsCassetteUI(loaded) {
-const cas = document.getElementById('vhsCassette');
-if (cas) cas.classList.toggle('ejected', !loaded);
-const badge = document.getElementById('vhsSideBadge');
-if (badge) badge.textContent = (loaded && vhsTape) ? (vhsTape.short || ('КАССЕТА 0' + (vhsTape.id + 1))) : 'NO TAPE';
-const label = document.getElementById('vhsCassetteLabel');
-if (label) label.textContent = (loaded && vhsTape) ? (vhsTape.short || vhsTape.title) : 'VHS';
-}
-/* переключение канала: следующая видеокассета вставляется в видак */
-function nextVhsTape() {
-const cur = vhsTape ? vhsTape.id : (activeTape ? activeTape.id : 0);
-const next = VHS_TAPES.find(t => t.id === (cur + 1) % VHS_TAPES.length) || VHS_TAPES[0];
-insertVhsTape(next);
-}
-function tvShowStatic(osd) {
-const screen = document.getElementById('tvScreen');
-const video = document.getElementById('tvVideo');
-const st = document.getElementById('tvStatic');
-if (!screen) return;
-if (video && typeof video.pause === 'function') video.pause();
-tvOn = true;
-tvMode = 'static';
-screen.removeAttribute('data-playing');
-screen.classList.remove('photo-mode');
-screen.classList.add('noise-mode');
-if (st) st.classList.add('active');
-tvSetOsd(osd || 'НЕТ СИГНАЛА');
-tvLed(true);
-vhsPlayBtnUI(false);
-vhsTimerReset();
-}
-function insertVhsTape(tape) {
-if (!tape) return;
-if (vhsTape && vhsTape.id === tape.id) { ejectVhsTape(); return; }
-stopTape(true);
-vhsPlayBtnUI(false);
-vhsTape = tape;
-activeTape = tape;
-tvShowStatic('TAPE IN — НАЖМИ ▶ PLAY');
-vhsCassetteUI(true);
-vhsStatus('КАССЕТА ВСТАВЛЕНА: ' + tape.title.toUpperCase() + ' — ЖМИ ▶ PLAY');
-renderVhsLists();
-}
-function ejectVhsTape() {
-if (!vhsTape) return;
-vhsTape = null;
-vhsPlayBtnUI(false);
-tvShowStatic('NO TAPE');
-vhsCassetteUI(false);
-vhsStatus('КАССЕТА НЕ ВСТАВЛЕНА — ЖМИ «КАНАЛ»');
-renderVhsLists();
-}
-function playVhs() {
-if (!vhsTape) { tvSetOsd('NO TAPE'); vhsStatus('КАССЕТА НЕ ВСТАВЛЕНА — ЖМИ «КАНАЛ»'); return; }
-tvShowVideo(vhsTape.src, 'PLAY ▶ ' + vhsTape.title.toUpperCase());
-vhsPlayBtnUI(true);
-vhsStatus('ИГРАЕТ: ' + vhsTape.title.toUpperCase());
-}
-function stopVhs() {
-tvShowStatic('STOP ■');
-vhsStatus(vhsTape ? 'СТОП — ЖМИ ▶ PLAY' : 'КАССЕТА НЕ ВСТАВЛЕНА — ЖМИ «КАНАЛ»');
-}
-function playVhsOnTV(tape) {
-if (!tape) return;
-vhsTape = tape;
-activeTape = tape;
-renderVhsLists();
-tvShowVideo(tape.src, 'PLAY ▶ ' + tape.title.toUpperCase());
-}
-function markActiveTapeBtn() {
-const list = document.getElementById('vhsTapes');
-if (!list || !list.children) return;
-for (let i = 0; i < list.children.length; i++) {
-list.children[i].classList.toggle('active', i === activeTape.id);
-}
-}
+/* ==== Архив файлов: что играет в плеере (видео, музыка SIDE A/B, фото архива) ==== */
 /* ==== Архив файлов: что крутить в строке бумбокса (видео + фото архива) ==== */
-function tvShowPhoto(src, osd) {
-const screen = document.getElementById('tvScreen');
-const video = document.getElementById('tvVideo');
-const photo = document.getElementById('tvPhoto');
-if (!screen || !photo) return;
-if (video && typeof video.pause === 'function') video.pause();
-tvOn = true;
-tvMode = 'photo';
-photo.src = src;
-screen.classList.remove('noise-mode');
-screen.classList.add('photo-mode');
-screen.setAttribute('data-playing', 'false');
-const st = document.getElementById('tvStatic');
-if (st) st.classList.remove('active');
-tvSetOsd(osd || 'АРХИВ');
-tvLed(true);
-vhsPlayBtnUI(false);
-}
 function buildFileList() {
 const list = [];
 VHS_TAPES.forEach(t => list.push({ kind: 'vhs', label: 'КАССЕТА ' + (t.short || t.title), tape: t }));
 list.push({ kind: 'efir', label: 'ЭФИР · ТИЗЕР', src: 'media/video/teaser.mp4?v=2' });
+list.push({ kind: 'music', label: 'SIDE A — ' + TAPES.A.title, src: TAPES.A.src });
+list.push({ kind: 'music', label: 'SIDE B — ' + TAPES.B.title, src: TAPES.B.src });
 LOOKBOOK.forEach(l => list.push({ kind: 'photo', label: 'АРХИВ ' + l.tag + ' — ' + l.item, src: l.img }));
 COLLAB.forEach(l => list.push({ kind: 'photo', label: l.tag + ' — ' + l.item, src: l.img }));
 DVORY78.forEach(l => list.push({ kind: 'photo', label: l.tag + ' — ' + l.item, src: l.img }));
@@ -1140,11 +857,11 @@ const addGroup = (title) => box.appendChild(el('div', 'file-group', title));
 const addRow = (it) => {
 const idx = items.indexOf(it);
 const b = el('button', 'file-row' + (idx === currentFileIndex ? ' active' : ''));
-b.append(el('span', '', it.label), el('span', 'file-kind', it.kind === 'photo' ? 'ФОТО' : 'ВИДЕО'));
+b.append(el('span', '', it.label), el('span', 'file-kind', it.kind === 'photo' ? 'ФОТО' : (it.kind === 'music' ? 'МУЗЫКА' : 'ВИДЕО')));
 b.onclick = () => openFileIndex(idx);
 box.appendChild(b);
 };
-addGroup('ВИДЕО ДЛЯ ВИДАКА');
+addGroup('ВИДЕО И МУЗЫКА');
 items.filter(i => i.kind !== 'photo').forEach(addRow);
 addGroup('АРХИВ — ФОТО');
 items.filter(i => i.kind === 'photo').forEach(addRow);
@@ -1168,22 +885,62 @@ const found = items.findIndex(x => x.kind === it.kind && x.label === it.label);
 if (found >= 0) currentFileIndex = found;
 const box = document.getElementById('filesBox');
 if (box) box.open = false;                 // список сворачивается — строки не дрожат под курсором
-if (it.kind === 'vhs') insertVhsTape(it.tape);   // кассета вставляется в видак, а крутится в строке бумбокса
-boomOpen(it);                                     // файл включается в бумбоксе в конце страницы (видео и фото идут непрерывно)
-const n = currentFileIndex >= 0 ? (currentFileIndex + 1) + '/' + items.length + ' · ' : '';
-if (n) vhsStatus('ФАЙЛ ' + n + ' — ЛИСТАЙ СТРЕЛКАМИ ← →');
+boomOpen(it);                                     // файл включается в плеере в конце страницы (видео, музыка и фото идут непрерывно)
 }
-/* ==== БУМБОКС-ПЛЕЕР: блок во всю ширину в конце страницы (сразу после 08, над Telegram) ====
-   Экран — кинескоп телевизора: крутит видео и фото НЕПРЕРЫВНО (файл кончился — включается следующий).
-   Кнопки — бумбокс: катушки SIDE A/B, ▶ ■ ⇄ (плёнка), плюс ‹ ▶ ■ › для файлов, ⛶ на весь экран,
-   ⤓ отцепить/вернуть на место, ▾ свернуть, ✕ закрыть. Отцепленный бумбокс (fixed) можно утащить куда угодно. */
+/* ==== ПЛЕЕР В СТИЛЕ WINAMP/AIMP: окно во всю ширину в конце страницы (сразу после 08, над Telegram) ====
+   Один экран-кинескоп крутит видео, фото и музыку НЕПРЕРЫВНО (файл кончился — включается следующий).
+   Один блок кнопок: ⏮ ▶ ■ ⏭ и громкость, плюс полоса перемотки; ⤓ отцепить, ▾ свернуть (shade), ✕ закрыть.
+   Отцепленный плеер (fixed) можно утащить куда угодно; ⤓ или клик возвращает его на место. */
 let boomCurrent = null;
 let boomTimer = null;
+let boomVolume = 1;                         // громкость плеера (0…1), запоминается в yw_boom_vol
 const BOOM_PHOTO_MS = 5000;                 // фото в эфире держится 5 секунд, потом идёт следующее
 function boomEl() { return document.getElementById('boomboxBar'); }
 function boomPlayBtnUI(on) {
 const b = document.getElementById('boomPlayBtn');
-if (b) b.textContent = on ? '❚❚' : '▶';
+if (!b) return;
+b.textContent = on ? '❚❚' : '▶';
+b.classList.toggle('on', !!on);
+}
+function boomFmtTime(sec) {
+const s = Math.max(0, Math.floor(Number(sec) || 0));
+return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+/* прогресс плеера: LED-часы, полоса перемотки, «прошло / всего» — для видео в экране и для плёнки SIDE A/B */
+function boomUpdateProgress() {
+const video = document.getElementById('boomVideo');
+const led = document.getElementById('boomTime');
+const seek = document.getElementById('boomSeek');
+const cur = document.getElementById('boomCur');
+const dur = document.getElementById('boomDur');
+let t = 0, d = 0;
+if (boomCurrent && boomCurrent.kind === 'music' && audioEl) { t = audioEl.currentTime || 0; d = audioEl.duration || 0; }
+else if (boomCurrent && boomCurrent.kind !== 'photo' && video) { t = video.currentTime || 0; d = video.duration || 0; }
+if (led) led.textContent = boomFmtTime(t);
+if (cur) cur.textContent = boomFmtTime(t);
+if (dur) dur.textContent = d > 0 ? boomFmtTime(d) : (boomCurrent && boomCurrent.kind === 'photo' ? 'ФОТО' : '--:--');
+if (seek) seek.value = d > 0 ? String(Math.round((t / d) * 1000)) : '0';
+}
+/* перемотка ползунком: 0…1000 — это 0…100% файла (видео в экране или плёнка) */
+function boomSeekTo(val) {
+const video = document.getElementById('boomVideo');
+const p = Math.max(0, Math.min(1, (Number(val) || 0) / 1000));
+if (boomCurrent && boomCurrent.kind === 'music' && audioEl && audioEl.duration > 0) audioEl.currentTime = p * audioEl.duration;
+else if (boomCurrent && boomCurrent.kind !== 'photo' && video && video.duration > 0) video.currentTime = p * video.duration;
+boomUpdateProgress();
+}
+/* громкость: один ползунок на видео в экране и на плёнку */
+function boomApplyVolume() {
+const video = document.getElementById('boomVideo');
+const vol = document.getElementById('boomVol');
+if (video) video.volume = boomVolume;
+if (audioEl) audioEl.volume = boomVolume;
+if (vol) vol.value = String(Math.round(boomVolume * 100));
+}
+function boomSetVolume(v) {
+boomVolume = Math.max(0, Math.min(1, (Number(v) || 0) / 100));
+boomApplyVolume();
+try { localStorage.setItem('yw_boom_vol', String(boomVolume)); } catch (e) {}
 }
 function boomClearTimer() {
 if (boomTimer) { try { clearTimeout(boomTimer); } catch (e) {} boomTimer = null; }
@@ -1208,6 +965,7 @@ boomSetTitle((it.label || '') + (n ? '  ·  ' + n : ''));
 if (!screen) return;
 boomClearTimer();
 if (it.kind === 'photo') {
+if (audioEl && typeof audioEl.pause === 'function') audioEl.pause();
 if (video && typeof video.pause === 'function') video.pause();
 screen.classList.remove('noise-mode');
 screen.classList.add('photo-mode');
@@ -1216,18 +974,35 @@ if (photo) photo.src = it.src;
 if (st) st.classList.remove('active');
 if (osd) osd.textContent = 'АРХИВ ' + n;
 boomPlayBtnUI(false);
+boomUpdateProgress();
 // фото — не видео: держим его на экране и само идём к следующему файлу
 boomTimer = setTimeout(() => { boomTimer = null; if (boomCurrent === it) boomStep(1); }, BOOM_PHOTO_MS);
 return;
 }
+if (it.kind === 'music') {
+// музыка (SIDE A / SIDE B): на экране шум, играет audioEl
+if (video && typeof video.pause === 'function') video.pause();
+screen.classList.remove('photo-mode');
+screen.removeAttribute('data-playing');
+screen.classList.add('noise-mode');
+if (st) st.classList.add('active');
+if (audioEl) {
+if (audioEl.src !== it.src) audioEl.src = it.src;
+audioEl.loop = false;
+if (typeof audioEl.play === 'function') { const p = audioEl.play(); if (p && p.catch) p.catch(() => {}); }
+}
+if (osd) osd.textContent = '♫ ' + String(it.label || '').toUpperCase();
+boomPlayBtnUI(true);
+boomUpdateProgress();
+return;
+}
+if (audioEl && typeof audioEl.pause === 'function') audioEl.pause();   // видео в экране — музыка молчит
 screen.classList.remove('photo-mode', 'noise-mode');
 screen.setAttribute('data-playing', 'true');
 if (st) st.classList.remove('active');
-if (isPlaying) stopTape(true);          // видео в экране — плёнка молчит
 if (video) {
 const src = it.kind === 'vhs' ? (it.tape && it.tape.src) : it.src;
 if (src && video.src !== src) video.src = src;
-video.muted = soundMuted;
 video.loop = false;
 if (typeof video.play === 'function') { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
 }
@@ -1235,20 +1010,34 @@ if (osd) osd.textContent = it.kind === 'vhs'
 ? 'PLAY ▶ ' + String((it.tape && it.tape.title) || '').toUpperCase()
 : 'ЭФИР // YOU WEAR';
 boomPlayBtnUI(true);
+boomUpdateProgress();
 }
 function boomTogglePlay() {
+if (boomCurrent && boomCurrent.kind === 'photo') return;
+if (boomCurrent && boomCurrent.kind === 'music') {
+if (!audioEl) return;
+if (audioEl.paused === false) { if (typeof audioEl.pause === 'function') audioEl.pause(); boomPlayBtnUI(false); return; }
+const pa = typeof audioEl.play === 'function' ? audioEl.play() : null;
+if (pa && pa.catch) pa.catch(() => {});
+boomPlayBtnUI(true);
+boomUpdateProgress();
+return;
+}
 const video = document.getElementById('boomVideo');
 if (!video) return;
 if (video.paused === false) { if (typeof video.pause === 'function') video.pause(); boomPlayBtnUI(false); return; }
-if (boomCurrent && boomCurrent.kind === 'photo') return;
 const p = typeof video.play === 'function' ? video.play() : null;
 if (p && p.catch) p.catch(() => {});
 boomPlayBtnUI(true);
+boomUpdateProgress();
 }
 function boomStop() {
 boomClearTimer();
 const video = document.getElementById('boomVideo');
 if (video && typeof video.pause === 'function') video.pause();
+if (video) { try { video.currentTime = 0; } catch (e) {} }
+if (audioEl && typeof audioEl.pause === 'function') audioEl.pause();
+if (audioEl) { try { audioEl.currentTime = 0; } catch (e) {} }
 const screen = document.getElementById('boomScreen');
 if (screen) {
 screen.removeAttribute('data-playing');
@@ -1260,12 +1049,14 @@ if (st) st.classList.add('active');
 const osd = document.getElementById('boomOsd');
 if (osd) osd.textContent = 'STOP ■';
 boomPlayBtnUI(false);
+boomUpdateProgress();
 }
 function boomStep(delta) { stepFile(delta); }
 function closeBoom() {
 boomClearTimer();
 const video = document.getElementById('boomVideo');
 if (video && typeof video.pause === 'function') video.pause();
+if (audioEl && typeof audioEl.pause === 'function') audioEl.pause();
 const box = boomEl();
 if (box) box.hidden = true;
 }
@@ -1360,18 +1151,26 @@ if (btn) btn.textContent = '▴';
 }
 } catch (e) {}
 applyBoomPos();
+try {
+const v = localStorage.getItem('yw_boom_vol');
+if (v !== null) boomVolume = Math.max(0, Math.min(1, Number(v) || 0));
+} catch (e) {}
+boomApplyVolume();
 const video = document.getElementById('boomVideo');
 if (video && typeof video.addEventListener === 'function') {
 // видео кончилось — сразу включается следующий файл (плёнка/фото идут непрерывно)
 video.addEventListener('ended', () => { if (boomCurrent && boomCurrent.kind !== 'photo') boomStep(1); });
+// полоса перемотки и LED-часы идут за видео
+video.addEventListener('timeupdate', () => { if (boomCurrent && boomCurrent.kind !== 'photo') boomUpdateProgress(); });
+video.addEventListener('loadedmetadata', () => { if (boomCurrent && boomCurrent.kind !== 'photo') boomUpdateProgress(); });
 }
 if (typeof box.addEventListener !== 'function') return;
 box.addEventListener('pointerdown', (ev) => {
-// кнопки, экран и катушки — обычные клики, не перетаскивание
+// кнопки, ползунки, экран и катушки — обычные клики, не перетаскивание
 let node = ev.target;
 while (node && node !== box) {
 const tg = node.tagName ? String(node.tagName).toLowerCase() : '';
-if (tg === 'button' || tg === 'video' || tg === 'img') return;
+if (tg === 'button' || tg === 'input' || tg === 'video' || tg === 'img') return;
 if (node.classList && (node.classList.contains('reel') || node.classList.contains('boom-screen'))) return;
 node = node.parentNode;
 }
@@ -1474,44 +1273,11 @@ stepPhoto(tx < 0 ? 1 : -1);                                       // свайп 
 lbStage.addEventListener('touchcancel', lbReset, { passive: true });
 }
 }
-function toggleTV() {
-const screen = document.getElementById('tvScreen');
-if (!screen) return;
-if (tvOn) { tvOff(); return; }
-if (vhsTape) { playVhs(); return; }
-tvShowStatic('NO TAPE');
-}
-/* эфир (телеканал YOU WEAR), когда кассета не вставлена */
-function tvPlayEfir() {
-vhsPlayBtnUI(false);
-tvShowVideo('media/video/teaser.mp4?v=2', 'ЭФИР // YOU WEAR');
-const v = document.getElementById('tvVideo');
-if (v) v.loop = true;
-vhsTimerReset();
-vhsStatus('ЭФИР — КАССЕТА НЕ ВСТАВЛЕНА');
-}
-/* ==== Звук: кнопка-граммофон (mute) ==== */
-let soundMuted = false;
-function applyMute() {
-const btn = document.getElementById('muteBtn');
-if (btn) btn.classList.toggle('muted', soundMuted);
-if (audioEl) audioEl.muted = soundMuted;
-const boom = document.getElementById('boomVideo');
-if (boom) boom.muted = soundMuted;
-const tv = document.getElementById('tvVideo');
-if (tv) tv.muted = soundMuted;
-const vv = document.getElementById('vhsVideo');
-if (vv) vv.muted = soundMuted;
-}
-function toggleMute() {
-soundMuted = !soundMuted;
-applyMute();
-}
-/* ==== Служебный вход: код доступа ==== */
+/* ==== Служебный вход: код доступа ==== *//* ==== Служебный вход: код доступа ==== */
 /* любой введённый код открывает уличный архив (lookbook); код 11 открывает ещё и остальное:
    видеодвойка, бобинник, стена города, архив файлов, мероприятия */
 const SECRET_CODE = '11';
-const SECRET_IDS = ['tv', 'files', 'boomboxBar', 'events', 'wall'];
+const SECRET_IDS = ['files', 'boomboxBar', 'events', 'wall'];
 function applySecretState() {
 const arc = document.getElementById('archive');   // 04 / уличный архив (лукбук + Дворы 78 + DRZ + TREND)
 if (arc) arc.hidden = !(archiveUnlocked || secretUnlocked);
@@ -1589,7 +1355,7 @@ if (v === SECRET_CODE) {
 secretUnlocked = true;
 archiveUnlocked = true;
 try { localStorage.setItem('yw_secret', '1'); localStorage.setItem('yw_archive', '1'); } catch (e) {}
-msg.textContent = 'Пароль введён верно — открыто всё: уличный архив, видеодвойка, бумбокс-плеер, стена города, архив файлов и доп. архив.';
+msg.textContent = 'Пароль введён верно — открыто всё: уличный архив, плеер, стена города, архив файлов и доп. архив.';
 msg.className = 'code-msg ok';
 } else {
 secretUnlocked = false;
@@ -1609,38 +1375,6 @@ else if (localStorage.getItem('yw_archive') === '1') archiveUnlocked = true;
 regUI();
 applySecretState();
 }
-function selectVHSTape(id) {
-activeTape = VHS_TAPES.find(t => t.id === id);
-document.querySelectorAll('.tape-btn').forEach((b, i) => b.classList.toggle('active', i === id));
-markActiveTapeBtn();
-loadVHSTape(activeTape);
-}
-function loadVHSTape(tape) {
-document.getElementById('vhsOsd').textContent = 'PLAY ▶ ' + tape.title.toUpperCase();
-vhsVideo.muted = soundMuted;
-vhsVideo.src = tape.src;
-vhsVideo.play().catch(() => {});
-}
-vhsVideo.addEventListener('timeupdate', () => {
-if (activeTape.maxTime && vhsVideo.currentTime >= activeTape.maxTime) {
-vhsVideo.pause();
-vhsVideo.currentTime = 0;
-document.getElementById('vhsOsd').textContent = 'STOP ■ END OF TAPE';
-}
-});
-function closeVHS() {
-vhsVideo.pause();
-closeModal('vhsModal');
-}
-const tvVideoEl = document.getElementById('tvVideo');
-if (tvVideoEl && typeof tvVideoEl.addEventListener === 'function') {
-tvVideoEl.addEventListener('timeupdate', () => {
-const t = document.getElementById('vhsTimer');
-if (!t || !vhsTape) return;
-const sec = Math.floor(tvVideoEl.currentTime || 0);
-t.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-});
-}
 renderProducts();
 renderLookbook();
 renderCollab();
@@ -1651,7 +1385,4 @@ initSecret();
 initFileKeys();
 initWallPaint();
 initBoom();
-applyMute();
 updateCartCount();
-updateDeckUI();
-renderVhsLists();
