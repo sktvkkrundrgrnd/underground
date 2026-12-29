@@ -379,8 +379,9 @@ pmGal.innerHTML = '';
 const im = el('img');
 im.src = src;
 im.alt = selectedProduct.title + ' — фото ' + (i + 1);
-im.loading = 'lazy';
+im.loading = 'eager';                      // модалка создаётся скрытой: lazy в Safari не грузится до показа
 im.decoding = 'async';
+retryImgOnError(im);
 im.onclick = () => openPhoto(src, selectedProduct.title, (selectedProduct.gallery || [selectedProduct.img]).map(x => ({ src: x, caption: selectedProduct.title })));
 pmGal.appendChild(im);
 });
@@ -601,6 +602,49 @@ pick(hips, [92, 100, 108, 116]));
 }
 document.getElementById('recSizeText').textContent = SIZE_ROW[Math.min(idx, 4)];
 }
+/* Ленивая загрузка фото — своя (data-src + IntersectionObserver), без браузерного loading="lazy":
+   Safari не грузит lazy-фото внутри скрытых секций (hidden → display:none), а повторная установка src
+   на уже грузящееся фото ломает картинку — вместо фото появляется «?». Здесь src ставится ровно один
+   раз: когда секция открыта и фото подходит к экрану. При ошибке загрузки — одна повторная попытка
+   в обход кэша (?r=1). */
+let lazyImgObserver = null;
+function lazyImgHasSrc(img) {
+return !!(img && ((img.getAttribute && img.getAttribute('src')) || img.src));
+}
+function loadLazyImg(img) {
+if (!img || lazyImgHasSrc(img)) return;
+const src = img.getAttribute ? img.getAttribute('data-src') : '';
+if (src) img.src = src;
+}
+function retryImgOnError(img) {
+if (!img) return;
+img.onerror = function () {
+if (img.getAttribute && img.getAttribute('data-retried')) return;
+if (img.setAttribute) img.setAttribute('data-retried', '1');
+const s = (img.getAttribute && img.getAttribute('src')) || img.src || '';
+if (s) img.src = s + (s.indexOf('?') === -1 ? '?r=1' : '&r=1');
+};
+}
+function lazyImg(src, alt) {
+const img = el('img');
+img.alt = alt || '';
+img.decoding = 'async';
+if (img.setAttribute) img.setAttribute('data-src', src); else img.src = src;
+retryImgOnError(img);
+if (typeof IntersectionObserver === 'function') {
+if (!lazyImgObserver) {
+lazyImgObserver = new IntersectionObserver(function (entries) {
+for (let i = 0; i < entries.length; i++) {
+if (entries[i].isIntersecting) { loadLazyImg(entries[i].target); lazyImgObserver.unobserve(entries[i].target); }
+}
+}, { rootMargin: '900px 0px' });
+}
+lazyImgObserver.observe(img);
+} else {
+loadLazyImg(img);   // старые браузеры (и тесты без IntersectionObserver) — грузим сразу
+}
+return img;
+}
 /* одна сетка-галерея: клик по фото открывает лайтбокс и листает все фото этой подборки */
 function renderPhotoSet(gridId, list) {
 const grid = document.getElementById(gridId);
@@ -611,11 +655,7 @@ list.forEach(l => {
 const card = el('div', 'look-item');
 if (l.ratio) card.style.aspectRatio = l.ratio;   // горизонтальный кадр (баннер) не режем под 3:4
 card.onclick = () => openPhoto(l.img, l.tag + ' — ' + l.item, photoList);
-const img = el('img');
-img.src = l.img;
-img.alt = l.tag;
-img.loading = 'lazy';
-img.decoding = 'async';
+const img = lazyImg(l.img, l.tag);
 if (l.pos) img.style.objectPosition = l.pos;      // горизонтальный кадр — показываем ту часть, где герой
 const tagBar = el('div', 'look-tag');
 const s1 = el('span', '', l.tag);
@@ -657,11 +697,7 @@ grid.innerHTML = '';
 EVENTS.forEach(ev => {
 const card = el('div', 'event-item');
 card.onclick = () => openPhoto(ev.img, ev.title + (ev.date ? ' — ' + ev.date : ''), EVENTS.map(x => ({ src: x.img, caption: x.title })));
-const img = el('img');
-img.src = ev.img;
-img.alt = ev.title;
-img.loading = 'lazy';
-img.decoding = 'async';
+const img = lazyImg(ev.img, ev.title);
 if (ev.ratio) img.style.aspectRatio = ev.ratio;   // горизонтальные кадры не режем под 3:4
 const body = el('div', 'event-body');
 body.append(el('div', 'event-title', ev.title), el('div', 'event-date', ev.date), el('p', 'event-desc', ev.desc));
@@ -679,7 +715,12 @@ const it = photoSet[photoIndex];
 const src = typeof it === 'string' ? it : it.src;
 const cap = (typeof it === 'string' ? '' : (it.caption || ''));
 const lb = document.getElementById('lightboxImg');
-if (lb) { lb.src = src; lb.alt = cap || 'Архив YOU WEAR'; }
+if (lb) {
+if (lb.removeAttribute) lb.removeAttribute('data-retried');
+retryImgOnError(lb);                       // если фото не открылось — одна попытка в обход кэша
+lb.src = src;
+lb.alt = cap || 'Архив YOU WEAR';
+}
 const capEl = document.getElementById('lightboxCaption');
 if (capEl) capEl.textContent = cap + (n > 1 ? '  ·  ' + (photoIndex + 1) + ' / ' + n : '');
 const multi = n > 1;
@@ -971,7 +1012,11 @@ if (video && typeof video.pause === 'function') video.pause();
 screen.classList.remove('noise-mode');
 screen.classList.add('photo-mode');
 screen.removeAttribute('data-playing');
-if (photo) photo.src = it.src;
+if (photo) {
+if (photo.removeAttribute) photo.removeAttribute('data-retried');
+retryImgOnError(photo);                  // фото не открылось — одна попытка в обход кэша
+photo.src = it.src;
+}
 if (st) st.classList.remove('active');
 if (osd) osd.textContent = 'АРХИВ ' + n;
 boomPlayBtnUI(false);
@@ -1284,21 +1329,21 @@ lbStage.addEventListener('touchcancel', lbReset, { passive: true });
    черновик, архив файлов, плеер, мероприятия */
 const SECRET_CODE = '11';
 const SECRET_IDS = ['files', 'boomboxBar', 'events', 'wall'];
-/* Safari (и телефон) не грузит lazy-фото внутри скрытых секций (hidden → display:none): после открытия
-   раздела они остаются пустыми, пока не откроешь лайтбокс. Поэтому, как только секция стала видна,
-   будим её фото: loading → eager + повторный src (пинок ленивому загрузчику WebKit). */
+/* Секция только что открылась: сразу грузим её фото, которые рядом с экраном (остальные подхватит
+   IntersectionObserver при скролле). src ставится один раз — уже загруженные фото не трогаем. */
 function wakeLazyImages(root) {
 if (!root || typeof root.querySelectorAll !== 'function') return;
-const imgs = root.querySelectorAll('img[loading="lazy"]');
+const imgs = root.querySelectorAll('img[data-src]');
+const vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 0;
 for (let i = 0; i < imgs.length; i++) {
 const img = imgs[i];
 if (!img) continue;
-img.loading = 'eager';
-if (img.setAttribute) img.setAttribute('loading', 'eager');
-if (img.complete === false) {
-const src = (img.getAttribute ? img.getAttribute('src') : '') || img.src;
-if (src) img.src = src;
+if (typeof img.getBoundingClientRect === 'function' && vh) {
+const r = img.getBoundingClientRect();
+if (r.width === 0 && r.height === 0) continue;          // секция ещё скрыта
+if (r.top > vh + 900 || r.bottom < -900) continue;      // фото далеко за экраном — загрузит наблюдатель
 }
+loadLazyImg(img);
 }
 }
 function wakeArchiveImages() {

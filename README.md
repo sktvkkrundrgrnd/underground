@@ -23,4 +23,4 @@
 ```
 python3 -m http.server 8080
 ```
-Проверки: `python3 _tools/audit.py` и `python3 _tools/build_test.py && /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc /tmp/yw_dom_test.js` (165/165 OK).
+Проверки: `python3 _tools/audit.py` и `python3 _tools/build_test.py && /System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc /tmp/yw_dom_test.js` (168/168 OK).
