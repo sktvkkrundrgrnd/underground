@@ -15,6 +15,7 @@
 - `index.html` — разметка, CSS, часть JS
 - `app.js` — данные (`PRODUCTS`, `VHS_TAPES`, lookbook) и логика
 - `i18n-extra.js` — переводы (9 языков: ru, kv, be, uk, ka, en, zh + пасхалки su, an), грузится до `app.js`
+- `tg.html` — Telegram Mini App: обёртка как в Android/iOS-приложении (нижняя панель Назад/Вперёд/Домой/Обновить/Меню, шторка меню, поиск по странице, масштаб), сайт внутри `iframe`; Telegram-интеграция без внешнего SDK (launch-параметры из hash + `TelegramWebviewProxy.postEvent`)
 - `vendor/perfect-freehand.js` — движок штриха для «Черновика» (perfect-freehand 1.2.3, MIT, локальная копия — CDN нельзя из-за CSP)
 - `sw.js`, `manifest.json`, `icon.svg`, `_headers`, `robots.txt`, `sitemap.xml`, `404.html`, `llms.txt`
 - `media/` — фото товаров, lookbook, аудио, видео
