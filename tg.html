@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Underground11 · Telegram</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors https://web.telegram.org https://*.telegram.org; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#0a0a0b">
+<style>
+  :root {
+    --bg: #0a0a0b; --surface: #121215; --surface2: #19191e; --border: #3a3a3f;
+    --text: #f4f4f6; --muted: #9ca3af; --accent: #ef4444;
+    --bar-h: 58px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overscroll-behavior: none; }
+  #site { position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+    width: 100%; border: 0; background: var(--bg); display: block; }
+  /* нижняя панель — как в Android/iOS-обёртках */
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    display: flex; align-items: stretch; background: var(--surface); border-top: 1px solid var(--border); z-index: 10; }
+  #bar button { flex: 1; background: none; border: 0; color: var(--text); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-family: var(--mono);
+    letter-spacing: .02em; cursor: pointer; opacity: .92; padding: 0; }
+  #bar button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round; }
+  #bar button:disabled { opacity: .3; }
+  #bar button:active { background: var(--surface2); }
+  #bar button[aria-current="true"] { color: var(--accent); }
+  /* шторка меню */
+  #sheetWrap { position: fixed; inset: 0; z-index: 20; display: none; }
+  #sheetWrap.open { display: block; }
+  #sheetBack { position: absolute; inset: 0; background: rgba(0,0,0,.6); }
+  #sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 82%; overflow-y: auto;
+    background: var(--surface); border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0; padding: 14px 0 calc(14px + env(safe-area-inset-bottom, 0px)); }
+  #sheet h2 { margin: 2px 0 10px; padding: 0 18px; font-size: 12px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted); font-family: var(--mono); font-weight: 600; }
+  .row { width: 100%; background: none; border: 0; color: var(--text); text-align: left;
+    padding: 13px 18px; font-size: 15px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .row:active { background: var(--surface2); }
+  .row svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7;
+    stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .row .val { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .sep { height: 1px; background: var(--border); margin: 8px 0; }
+  .zoom { padding: 6px 18px 12px; display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .zoom input { flex: 1; accent-color: var(--accent); }
+  /* поиск */
+  #findBar { position: fixed; left: 0; right: 0; top: 0; z-index: 15; display: none; gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; background: var(--surface);
+    border-bottom: 1px solid var(--border); align-items: center; }
+  #findBar.open { display: flex; }
+  #findInput { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 10px; font-size: 15px; border-radius: 0; }
+  #findBar button { background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 9px 12px; font-family: var(--mono); font-size: 11px; cursor: pointer; }
+  #toast { position: fixed; left: 50%; bottom: calc(var(--bar-h) + 22px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%); background: rgba(0,0,0,.86); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; padding: 9px 14px; z-index: 30; display: none; max-width: 80vw; }
+  mark.yw-find { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+
+<iframe id="site" src="index.html" allow="autoplay; fullscreen; camera; microphone" title="underground11.ru"></iframe>
+
+<div id="findBar">
+  <input id="findInput" type="search" placeholder="Что найти на странице" autocomplete="off">
+  <button id="findNext" type="button">Найти</button>
+  <button id="findClose" type="button">✕</button>
+</div>
+
+<nav id="bar" aria-label="Управление">
+  <button id="bBack" type="button">
+    <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Назад
+  </button>
+  <button id="bFwd" type="button">
+    <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>Вперёд
+  </button>
+  <button id="bHome" type="button">
+    <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.6V20h11V9.6"/></svg>Домой
+  </button>
+  <button id="bReload" type="button">
+    <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg>Обновить
+  </button>
+  <button id="bMenu" type="button">
+    <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Меню
+  </button>
+</nav>
+
+<div id="sheetWrap" aria-hidden="true">
+  <div id="sheetBack"></div>
+  <div id="sheet" role="dialog" aria-label="Меню">
+    <h2>Меню</h2>
+    <button class="row" id="mShare" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5h14v-5"/></svg>Поделиться ссылкой
+    </button>
+    <button class="row" id="mOpen" type="button">
+      <svg viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M11 7H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4"/></svg>Открыть в браузере
+    </button>
+    <button class="row" id="mCopy" type="button">
+      <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11"/><path d="M15 5H5v10"/></svg>Копировать ссылку
+    </button>
+    <button class="row" id="mFind" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>Найти на странице
+    </button>
+    <div class="zoom">
+      <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7"><path d="M4 9h16"/><path d="M4 15h16"/></svg>
+      <span id="zoomLabel">Масштаб: 100%</span>
+      <input id="zoom" type="range" min="70" max="130" step="5" value="100">
+    </div>
+    <div class="sep"></div>
+    <button class="row" id="mPurge" type="button">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M7 7l1 13h8l1-13"/></svg>Очистить кэш и данные
+    </button>
+    <button class="row" id="mAbout" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.6v.2"/></svg>О приложении<span class="val">1.1</span>
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var HOME = 'index.html';
+  var frame = document.getElementById('site');
+  var bar = document.getElementById('bar');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = 'none'; }, 2000);
+  }
+
+  /* ---------- Telegram Mini App — без внешнего SDK: launch-параметры из hash + postEvent ---------- */
+  var tg = (function () {
+    var params = {};
+    (location.hash.replace(/^#/, '') || '').split('&').forEach(function (kv) {
+      var i = kv.indexOf('=');
+      if (i > 0) params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+    });
+    var handlers = {};
+    function receive(type, data) {
+      (handlers[type] || []).forEach(function (fn) { try { fn(data); } catch (e) {} });
+    }
+    /* нативный WebView Telegram вызывает этот объект */
+    window.Telegram = window.Telegram || {};
+    window.Telegram.WebView = window.Telegram.WebView || {};
+    window.Telegram.WebView.receiveEvent = receive;
+    /* Telegram Web (браузер/десктоп) присылает события через postMessage */
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      try { if (typeof d === 'string') d = JSON.parse(d); } catch (err) { return; }
+      if (d && d.eventType) receive(d.eventType, d.eventData);
+    }, false);
+
+    function post(eventType, data) {
+      var payload = JSON.stringify(data === undefined ? {} : data);
+      if (window.TelegramWebviewProxy && window.TelegramWebviewProxy.postEvent) {
+        window.TelegramWebviewProxy.postEvent(eventType, payload);
+      } else if (window.parent && window.parent !== window) {
+        window.parent.postMessage(JSON.stringify({ eventType: eventType, eventData: payload }), '*');
+      }
+    }
+    var present = !!(params.tgWebAppData || params.tgWebAppVersion || window.TelegramWebviewProxy);
+    return {
+      present: present,
+      platform: params.tgWebAppPlatform || '',
+      post: post,
+      on: function (type, fn) { (handlers[type] = handlers[type] || []).push(fn); },
+      haptic: function (kind) {
+        if (!present) return;
+        post('web_app_trigger_haptic_feedback', { type: 'impact', impact_style: kind || 'light' });
+      }
+    };
+  })();
+
+  function tgInit() {
+    if (!tg.present) return;
+    tg.post('web_app_expand');
+    tg.post('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
+    tg.post('web_app_set_background_color', { color: '#0a0a0b' });
+    tg.post('web_app_set_header_color', { color: '#121215' });
+    /* системная «Назад» в Telegram: закрывает меню/поиск, иначе — история сайта */
+    tg.post('web_app_setup_back_button', { is_visible: true });
+    tg.on('back_button_pressed', function () {
+      if (sheetOpen()) { closeSheet(); return; }
+      if (findOpen()) { closeFind(); return; }
+      goBack();
+    });
+  }
+
+  /* ---------- доступ к содержимому iframe (same-origin) ---------- */
+  function doc() { try { return frame.contentDocument; } catch (e) { return null; } }
+  function win() { try { return frame.contentWindow; } catch (e) { return null; } }
+  function currentUrl() {
+    try { return win().location.href; } catch (e) { return location.origin + '/' + HOME; }
+  }
+  function goBack() { var w = win(); if (w) { try { w.history.back(); } catch (e) {} } }
+  function goForward() { var w = win(); if (w) { try { w.history.forward(); } catch (e) {} } }
+  function goHome() {
+    var w = win();
+    if (!w) return;
+    try { w.location.href = HOME; } catch (e) { frame.src = HOME; }
+  }
+  function reload() {
+    var w = win();
+    if (!w) return;
+    try { w.location.reload(); } catch (e) { frame.src = frame.src; }
+  }
+  function updateNav() {
+    var w = win();
+    if (!w) return;
+    var bBack = document.getElementById('bBack');
+    var bFwd = document.getElementById('bFwd');
+    var len = 0;
+    try { len = w.history.length; } catch (e) {}
+    bBack.disabled = len <= 1;
+    bFwd.disabled = len <= 1;
+  }
+  frame.addEventListener('load', function () { updateNav(); });
+  setInterval(updateNav, 1200);
+
+  /* ---------- шторка меню ---------- */
+  var sheetWrap = document.getElementById('sheetWrap');
+  function sheetOpen() { return sheetWrap.classList.contains('open'); }
+  function openSheet() { sheetWrap.classList.add('open'); sheetWrap.setAttribute('aria-hidden', 'false'); }
+  function closeSheet() { sheetWrap.classList.remove('open'); sheetWrap.setAttribute('aria-hidden', 'true'); }
+  document.getElementById('sheetBack').addEventListener('click', closeSheet);
+
+  /* ---------- поиск по странице (внутри iframe, same-origin) ---------- */
+  var findBar = document.getElementById('findBar');
+  var findInput = document.getElementById('findInput');
+  function findOpen() { return findBar.classList.contains('open'); }
+  function closeFind() { findBar.classList.remove('open'); clearMarks(); }
+  function clearMarks() {
+    var d = doc();
+    if (!d) return;
+    var marks = d.querySelectorAll('mark.yw-find');
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i], parent = m.parentNode;
+      parent.replaceChild(d.createTextNode(m.textContent), m);
+      parent.normalize();
+    }
+  }
+  function findInPage(q) {
+    clearMarks();
+    var d = doc();
+    if (!d || !q) return;
+    var needle = q.toLowerCase(), count = 0, first = null;
+    var walker = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      var pn = n.parentNode ? n.parentNode.nodeName : '';
+      if (n.nodeValue && n.nodeValue.toLowerCase().indexOf(needle) !== -1 && pn !== 'SCRIPT' && pn !== 'STYLE') {
+        nodes.push(n);
+      }
+    }
+    nodes.forEach(function (node) {
+      var text = node.nodeValue, low = text.toLowerCase(), pos = 0, at;
+      var frag = d.createDocumentFragment();
+      while ((at = low.indexOf(needle, pos)) !== -1) {
+        if (at > pos) frag.appendChild(d.createTextNode(text.slice(pos, at)));
+        var mark = d.createElement('mark');
+        mark.className = 'yw-find';
+        mark.textContent = text.slice(at, at + needle.length);
+        frag.appendChild(mark);
+        if (!first) first = mark;
+        count++;
+        pos = at + needle.length;
+      }
+      if (pos < text.length) frag.appendChild(d.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    if (first) { try { first.scrollIntoView({ block: 'center' }); } catch (e) {} }
+    toast(count ? 'Совпадений: ' + count : 'Не найдено');
+  }
+  document.getElementById('findNext').addEventListener('click', function () { findInPage(findInput.value.trim()); });
+  document.getElementById('findClose').addEventListener('click', closeFind);
+  findInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { findInPage(findInput.value.trim()); e.preventDefault(); }
+  });
+
+  /* ---------- масштаб ---------- */
+  var zoom = document.getElementById('zoom');
+  var zoomLabel = document.getElementById('zoomLabel');
+  function applyZoom(v) {
+    zoomLabel.textContent = 'Масштаб: ' + v + '%';
+    var d = doc();
+    if (d && d.documentElement) d.documentElement.style.zoom = (v / 100).toString();
+  }
+  zoom.addEventListener('input', function () { applyZoom(+zoom.value); });
+
+  /* ---------- пункты меню ---------- */
+  document.getElementById('mShare').addEventListener('click', function () {
+    var url = currentUrl();
+    if (tg.present) {
+      tg.post('web_app_open_tg_link', { path_full: 'https://t.me/share/url?url=' + encodeURIComponent(url) });
+    } else if (navigator.share) {
+      navigator.share({ title: 'Underground11', url: url }).catch(function () {});
+    } else {
+      copy(url);
+    }
+    closeSheet();
+  });
+  document.getElementById('mOpen').addEventListener('click', function () {
+    var url = currentUrl();
+    if (tg.present) tg.post('web_app_open_link', { url: url });
+    else window.open(url, '_blank', 'noopener');
+    closeSheet();
+  });
+  document.getElementById('mCopy').addEventListener('click', function () { copy(currentUrl()); closeSheet(); });
+  document.getElementById('mFind').addEventListener('click', function () {
+    closeSheet();
+    findBar.classList.add('open');
+    findInput.focus();
+  });
+  document.getElementById('mPurge').addEventListener('click', function () {
+    closeSheet();
+    var w = win();
+    try {
+      w.localStorage.clear();
+      w.sessionStorage.clear();
+      if (w.caches && w.caches.keys) {
+        w.caches.keys().then(function (keys) { keys.forEach(function (k) { w.caches.delete(k); }); });
+      }
+      if (w.navigator && w.navigator.serviceWorker && w.navigator.serviceWorker.getRegistrations) {
+        w.navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
+      }
+    } catch (e) {}
+    setTimeout(reload, 250);
+    toast('Очищено, перезагружаю…');
+  });
+  document.getElementById('mAbout').addEventListener('click', function () {
+    closeSheet();
+    toast('Underground11 1.1 · Telegram-версия');
+  });
+
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { toast('Ссылка скопирована'); },
+        function () { toast('Не удалось скопировать'); }
+      );
+    } else {
+      var a = document.createElement('textarea');
+      a.value = text;
+      document.body.appendChild(a);
+      a.select();
+      try { document.execCommand('copy'); toast('Ссылка скопирована'); } catch (e) { toast('Не удалось скопировать'); }
+      document.body.removeChild(a);
+    }
+  }
+
+  /* ---------- нижняя панель ---------- */
+  document.getElementById('bBack').addEventListener('click', function () { goBack(); });
+  document.getElementById('bFwd').addEventListener('click', function () { goForward(); });
+  document.getElementById('bHome').addEventListener('click', function () { goHome(); });
+  document.getElementById('bReload').addEventListener('click', function () { reload(); });
+  document.getElementById('bMenu').addEventListener('click', function () {
+    if (tg.present) tg.haptic('light');
+    openSheet();
+  });
+  bar.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b && b.id !== 'bMenu' && tg.present) tg.haptic('light');
+  });
+
+  tgInit();
+  updateNav();
+  applyZoom(+zoom.value);
+})();
+</script>
+</body>
+</html>

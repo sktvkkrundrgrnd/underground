@@ -44,6 +44,7 @@
 - Служебные файлы (не для индексации): `CONTEXT.md`, `DEPLOY.md`, папка `_tools/`.
 - Есть машиночитаемая разметка schema.org (Organization, WebSite, ItemList с товарами) в `<head>`.
 - Офлайн: `sw.js` кэширует оболочку (html/js/json/иконку), картинки — cache-first, аудио/видео идут напрямую.
+- **Приложения и Telegram:** `tg.html` — Telegram Mini App (та же обёртка, что Android/iOS: нижняя панель Назад/Вперёд/Домой/Обновить/Меню, шторка меню с поиском по странице, масштабом, «поделиться», «открыть в браузере», очисткой кэша; сайт внутри `iframe` same-origin). Интеграция с Telegram сделана без внешнего SDK (launch-параметры из hash + `TelegramWebviewProxy.postEvent`), потому что CSP `script-src 'self'`. `.well-known/assetlinks.json` (Android, SHA-256 keystore) и `.well-known/apple-app-site-association` (iOS, Team `T3VN8M97UV`) — для deep links. Нативные приложения: `ru.underground11.app` (Android Kotlin/Compose, iOS SwiftUI/WKWebView), JS-мост `window.Android` (`openTg()` в `app.js` открывает Telegram через `Android.openExternal`).
 - Быстрый чекап для агента: открыть сайт → 7 карточек в `#catalog` → клик по фото = лайтбокс → в `#secret` зарегистрироваться, затем ввести любой код (например `0000`) → появится `#archive` → ввести `11` → появятся `#wall`, `#files` и плеер `#boomboxBar` в конце страницы → язык переключается в шапке (9 шт.).
 
 ## Лицензии и атрибуция
