@@ -2,7 +2,7 @@
    - оболочка (html/js/json/icon) — сеть → кэш
    - картинки — cache-first + обновление в фоне
    - аудио/видео — не перехватываем (нужны Range-запросы) */
-const CACHE = 'yw-cache-v17';
+const CACHE = 'yw-cache-v18';
 const SHELL = ['./', 'index.html', 'i18n-extra.js', 'vendor/perfect-freehand.js', 'tg.html', 'app.js', 'manifest.json', 'icon.svg'];
 const MEDIA_RE = /\.(jpg|jpeg|png|webp|gif|svg|ico)$/i;
 const STREAM_RE = /\.(mp4|mov|m4v|mp3|m4a|aac|ogg|wav)$/i;
