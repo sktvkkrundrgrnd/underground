@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.underground11.app",
+      "sha256_cert_fingerprints": [
+        "00:E5:D8:26:65:4A:A9:FF:87:1D:36:41:3D:71:E8:06:FA:39:FB:21:DD:A5:9D:79:D9:05:74:2A:BE:D0:F4:77"
+      ]
+    }
+  }
+]

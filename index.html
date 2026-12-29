@@ -278,10 +278,9 @@
       border-image-source: var(--wire); border-image-slice: 12; border-image-width: 7px; border-image-repeat: round;
       overflow: hidden; touch-action: none;
     }
-    /* фон «Черновика» — двойной тетрадный лист в клетку: клетки 28×28 (синие линии) + красное поле слева;
-       высота в два раза больше (как будто два листа один за другим), между ними шов-перегиб (::after) */
+    /* фон «Черновика» — один тетрадный лист в клетку: клетки 28×28 (синие линии) + красное поле слева */
     .wall-canvas.paper {
-      min-height: 840px;
+      min-height: 420px;
       background-color: #fdfcf5;
       background-image:
         linear-gradient(90deg, transparent 0 41px, rgba(214,72,72,0.5) 41px 43px, transparent 43px),
@@ -290,16 +289,6 @@
       background-size: 100% 100%, 100% 28px, 28px 100%;
       background-position: 0 0, 0 10px, 2px 0;
       background-repeat: no-repeat, repeat, repeat;
-    }
-    .wall-canvas.paper::after {
-      content: '';
-      position: absolute; left: 0; right: 0; top: 50%;
-      height: 12px; margin-top: -6px; z-index: 3;
-      pointer-events: none;
-      background: linear-gradient(180deg,
-        rgba(0,0,0,0.18) 0, rgba(0,0,0,0.05) 3px,
-        #efece1 4px 8px,
-        rgba(0,0,0,0.05) 9px, rgba(0,0,0,0.18) 12px);
     }
     .wall-bg-11 {
       position: absolute; font-family: 'Oswald', sans-serif;
@@ -838,7 +827,7 @@
       .events-grid { grid-template-columns: 1fr; }
       .tv-model { display: none; }
       .wall-paint-bar, .wall-upload-bar, .wall-controls { padding: 10px 12px; gap: 10px; }
-      /* лист «Черновика» стал длинным (два листа): справа узкая полоса, за которую страница листается пальцем */
+      /* у листа «Черновика» справа узкая полоса, за которую страница листается пальцем */
       .wall-canvas { touch-action: auto; }
       .wall-paint { right: 28px; width: auto; }
       .swatches { gap: 6px; }
@@ -1037,7 +1026,7 @@
 </section><section id="wall" hidden>
   <div class="section-title" data-i18n="sec.wall">07 / ЧЕРНОВИК — DRAFT</div>
   <div class="wall-canvas paper" id="wallCanvas">
-    <canvas class="wall-paint" id="wallPaint" aria-label="Двойной тетрадный лист в клетку: рисуй ручкой или маркером"></canvas>
+    <canvas class="wall-paint" id="wallPaint" aria-label="Тетрадный лист в клетку: рисуй ручкой или маркером"></canvas>
   </div>
   <div class="wall-paint-bar">
     <span class="wall-bar-label">РУЧКА / МАРКЕР:</span>
@@ -1192,6 +1181,7 @@
   }
 </script>
 <script src="i18n-extra.js"></script>
+<script src="vendor/perfect-freehand.js"></script>
 <script src="app.js"></script>
 <script>
   const form = document.getElementById('orderForm');
@@ -1209,7 +1199,7 @@
       feedback.textContent = ok
         ? 'Заказ скопирован! Открываем Telegram...'
         : 'Автокопирование не сработало — скопируй текст заказа вручную. Открываем Telegram...';
-      setTimeout(() => window.open('https://t.me/youwear', '_blank', 'noopener'), 600);
+      setTimeout(() => openTg('https://t.me/youwear'), 600);
     });
   });
 </script>

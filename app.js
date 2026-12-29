@@ -508,6 +508,13 @@ return navigator.clipboard.writeText(text).then(() => true).catch(() => fallback
 }
 return Promise.resolve(fallbackCopy(text));
 }
+/* Открыть Telegram: в браузере — новым окном, в Android-приложении (WebView) — через мост Android.openExternal,
+   потому что window.open в WebView молча ничего не делает и заказ «не уходил» */
+function openTg(url) {
+const app = (typeof window !== 'undefined') ? window.Android : null;
+if (app && typeof app.openExternal === 'function') { app.openExternal(url); return; }
+window.open(url, '_blank', 'noopener');
+}
 function copyAndGoTg() {
 if (!cart.length) return;
 const lines = cart.map((i, n) => {
@@ -521,7 +528,7 @@ copyText(text).then(ok => {
 document.getElementById('copyFeedback').textContent = ok
 ? 'Текст заказа скопирован! Переходим в Telegram...'
 : 'Автокопирование не сработало — текст заказа уже в корзине, скопируй вручную. Открываем Telegram...';
-setTimeout(() => window.open('https://t.me/youwear', '_blank', 'noopener'), 600);
+setTimeout(() => openTg('https://t.me/youwear'), 600);
 });
 }
 function openSizeGuide() { openModal('sizeModal'); }
@@ -745,13 +752,20 @@ photoIndex = 0;
 showPhotoAt(photoIndex);
 openModal('photoModal');
 }
-/* ==== Черновик (07): двойной тетрадный лист в клетку + рисование ручкой/маркером (без регистрации и тегов) ==== */
-const PAINT_LIMITS = { strokes: 60, points: 260 };
+/* ==== Черновик (07): тетрадный лист в клетку + рисование ручкой/маркером (без регистрации и тегов) ====
+   Движок штриха — perfect-freehand (vendor/perfect-freehand.js): сглаженный контур с нажимом и
+   утончением к концам вместо ломаной. Законченные штрихи копятся в offscreen-слое (paintBase),
+   поэтому при рисовании перерисовывается только текущий штрих, а не все 60. Хранение как было:
+   yw_wall_paint = [{ c: цвет, w: толщина (доля ширины), sim: нажим условный, p: [[x, y, нажим], …] }] */
+const PAINT_LIMITS = { strokes: 60, points: 600 };
+const PAINT_PEN = { thinning: 0.55, smoothing: 0.55, streamline: 0.45 };
 let wallStrokes = [];
 let brushColor = '#1d4ed8';
 let brushSize = 16;
 let painting = false;
+let paintPointer = null;
 let curStroke = null;
+let paintBase = null;
 try {
 const rawPaint = JSON.parse(localStorage.getItem('yw_wall_paint') || '[]');
 wallStrokes = Array.isArray(rawPaint)
@@ -766,10 +780,36 @@ const cv = document.getElementById('wallPaint');
 if (!cv || typeof cv.getContext !== 'function') return null;
 return cv.getContext('2d');
 }
+function paintFreehand() {
+const lib = (typeof window !== 'undefined') ? window.PerfectFreehand : null;
+return (lib && typeof lib.getStroke === 'function') ? lib.getStroke : null;
+}
 function drawStroke(ctx, s, w, h) {
 const pts = s.p || [];
 if (!pts.length) return;
 const lw = Math.max(1, (s.w || 0.014) * w);
+const getStroke = paintFreehand();
+if (getStroke) {
+  const input = pts.map(p => [p[0] * w, p[1] * h, p.length > 2 ? p[2] : 0.5]);
+  const outline = getStroke(input, Object.assign({
+    size: lw,
+    simulatePressure: s.sim !== false,
+    last: true
+  }, PAINT_PEN));
+  if (outline && outline.length >= 3) {
+    ctx.fillStyle = s.c;
+    ctx.beginPath();
+    ctx.moveTo(outline[0][0], outline[0][1]);
+    for (let i = 1; i < outline.length - 1; i++) {
+      ctx.quadraticCurveTo(outline[i][0], outline[i][1], (outline[i][0] + outline[i + 1][0]) / 2, (outline[i][1] + outline[i + 1][1]) / 2);
+    }
+    ctx.lineTo(outline[outline.length - 1][0], outline[outline.length - 1][1]);
+    ctx.closePath();
+    ctx.fill();
+    return;
+  }
+}
+/* фолбэк (движка нет / контур не построился): простая ломаная, как было раньше */
 ctx.strokeStyle = s.c;
 ctx.fillStyle = s.c;
 ctx.lineWidth = lw;
@@ -781,28 +821,61 @@ for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
 if (pts.length === 1) { ctx.arc(pts[0][0] * w, pts[0][1] * h, lw / 2, 0, Math.PI * 2); ctx.fill(); }
 ctx.stroke();
 }
+/* offscreen-слой с законченными штрихами; размер всегда = размеру canvas, при смене размера слой чистый */
+function paintBaseCtx() {
+const cv = document.getElementById('wallPaint');
+if (!cv || typeof cv.width !== 'number') return null;
+if (!paintBase) {
+  if (typeof document.createElement !== 'function') return null;
+  let c = null;
+  try { c = document.createElement('canvas'); } catch (e) { c = null; }
+  if (!c || typeof c.getContext !== 'function') return null;
+  paintBase = c;
+}
+if (paintBase.width !== cv.width || paintBase.height !== cv.height) {
+  paintBase.width = cv.width;
+  paintBase.height = cv.height;
+  return null;
+}
+return paintBase.getContext('2d');
+}
+function renderBase() {
+const cv = document.getElementById('wallPaint');
+if (!cv || typeof cv.width !== 'number') return;
+paintBaseCtx();
+if (!paintBase) return;
+const bctx = paintBase.getContext('2d');
+if (!bctx) return;
+bctx.clearRect(0, 0, cv.width, cv.height);
+wallStrokes.forEach(s => drawStroke(bctx, s, cv.width, cv.height));
+}
 function renderPaint() {
 const cv = document.getElementById('wallPaint');
 const ctx = paintCtx();
 if (!cv || !ctx) return;
 ctx.clearRect(0, 0, cv.width, cv.height);
-wallStrokes.forEach(s => drawStroke(ctx, s, cv.width, cv.height));
+if (paintBase && paintBase.width === cv.width && paintBase.height === cv.height) ctx.drawImage(paintBase, 0, 0);
+else wallStrokes.forEach(s => drawStroke(ctx, s, cv.width, cv.height));
 if (curStroke) drawStroke(ctx, curStroke, cv.width, cv.height);
 }
 function sizePaintCanvas() {
 const cv = document.getElementById('wallPaint');
 if (!cv || typeof cv.getContext !== 'function' || typeof cv.getBoundingClientRect !== 'function') return;
 const r = cv.getBoundingClientRect();
-const w = Math.max(320, Math.round(r.width || 1120));
-const h = Math.max(220, Math.round(r.height || 420));
-if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+const w = Math.max(320, Math.round((r.width || 1120) * dpr));
+const h = Math.max(220, Math.round((r.height || 420) * dpr));
+if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; renderBase(); }
 renderPaint();
 }
+function paintNum(v) { return Math.min(1, Math.max(0, Math.round(v * 1000) / 1000)); }
 function paintPos(ev, cv) {
 const r = cv.getBoundingClientRect();
 const x = r.width ? (ev.clientX - r.left) / r.width : 0;
 const y = r.height ? (ev.clientY - r.top) / r.height : 0;
-return [Math.min(1, Math.max(0, Math.round(x * 1000) / 1000)), Math.min(1, Math.max(0, Math.round(y * 1000) / 1000))];
+/* нажим: у стилуса настоящий (ev.pressure), у мыши/пальца — условный 0.5 (толщина от скорости) */
+const pen = ev.pointerType === 'pen' && typeof ev.pressure === 'number' && ev.pressure > 0;
+return [paintNum(x), paintNum(y), pen ? Math.round(Math.min(1, ev.pressure) * 100) / 100 : 0.5];
 }
 function setBrushColor(btn) {
 const c = btn && btn.getAttribute ? btn.getAttribute('data-color') : '';
@@ -818,7 +891,11 @@ if (isFinite(n)) brushSize = Math.min(46, Math.max(4, Math.round(n)));
 }
 function clearWallPaint() {
 wallStrokes = [];
+curStroke = null;
+painting = false;
+paintPointer = null;
 savePaint();
+renderBase();
 renderPaint();
 }
 function initWallPaint() {
@@ -828,26 +905,54 @@ sizePaintCanvas();
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', sizePaintCanvas);
 cv.addEventListener('pointerdown', (ev) => {
 if (typeof ev.preventDefault === 'function') ev.preventDefault();
+if (painting) return;                       // второй палец не начинает новый штрих
+sizePaintCanvas();                          // раздел мог только что открыться — сверяем размер
 if (cv.setPointerCapture && ev.pointerId !== undefined) { try { cv.setPointerCapture(ev.pointerId); } catch (e) {} }
 painting = true;
-curStroke = { c: brushColor, w: Math.round(brushSize / 1120 * 1000) / 1000, p: [paintPos(ev, cv)] };
+paintPointer = ev.pointerId === undefined ? null : ev.pointerId;
+curStroke = {
+  c: brushColor,
+  w: Math.round(brushSize / 1120 * 1000) / 1000,
+  sim: ev.pointerType !== 'pen',
+  p: [paintPos(ev, cv)]
+};
 renderPaint();
 });
 cv.addEventListener('pointermove', (ev) => {
 if (!painting || !curStroke) return;
-if (curStroke.p.length >= PAINT_LIMITS.points) return;
-const p = paintPos(ev, cv);
-const last = curStroke.p[curStroke.p.length - 1];
-if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 0.004) return;
-curStroke.p.push(p);
-renderPaint();
+if (paintPointer !== null && ev.pointerId !== undefined && ev.pointerId !== paintPointer) return;
+/* на 120 Гц и быстрых взмахах берём все промежуточные события (getCoalescedEvents) — штрих без «ступенек» */
+let list = [ev];
+if (typeof ev.getCoalescedEvents === 'function') {
+  const ce = ev.getCoalescedEvents();
+  if (ce && ce.length) list = ce;
+}
+let added = false;
+for (let i = 0; i < list.length; i++) {
+  if (curStroke.p.length >= PAINT_LIMITS.points) break;
+  const p = paintPos(list[i], cv);
+  const last = curStroke.p[curStroke.p.length - 1];
+  if (Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]) < 0.003) continue;
+  curStroke.p.push(p);
+  added = true;
+}
+if (added) renderPaint();
 });
 const finishStroke = () => {
 if (!painting || !curStroke) return;
 painting = false;
+paintPointer = null;
 if (curStroke.p.length) {
 wallStrokes.push(curStroke);
-if (wallStrokes.length > PAINT_LIMITS.strokes) wallStrokes = wallStrokes.slice(-PAINT_LIMITS.strokes);
+if (wallStrokes.length > PAINT_LIMITS.strokes) {
+  wallStrokes = wallStrokes.slice(-PAINT_LIMITS.strokes);
+  renderBase();
+} else {
+  /* в слой доклеиваем только новый штрих (если слой не пересоздавался) */
+  const bctx = paintBaseCtx();
+  if (bctx) drawStroke(bctx, curStroke, cv.width, cv.height);
+  else renderBase();
+}
 savePaint();
 }
 curStroke = null;
