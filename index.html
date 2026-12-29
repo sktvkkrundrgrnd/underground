@@ -127,6 +127,10 @@
       font-weight: 800;
     }
     .hero p { color: var(--muted); max-width: 720px; margin-bottom: 18px; }
+    /* 03 / форма заказа: два поля в ряд; на узких экранах — в столбик, чтобы пунктирные рамки не вылезали за блок */
+    .order-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .order-row input { min-width: 0; width: 100%; }
+    @media (max-width: 460px) { .order-row { grid-template-columns: 1fr; } }
     .btn {
       display: inline-block; padding: 11px 16px; background: var(--accent);
       color: #fff; border: 1px solid var(--accent); font-family: var(--mono);
@@ -955,7 +959,7 @@
   <div class="section-title" data-i18n="sec.order">03 / ОФОРМИТЬ ЗАКАЗ</div>
   <div class="hero stitch">
     <form id="orderForm" style="display:grid;gap:12px;max-width:420px;">
-      <div style="display:flex;gap:10px;">
+      <div class="order-row">
         <input type="text" name="name" placeholder="Ваше имя" data-i18n-ph="order.name" required maxlength="60" style="flex:1;background:var(--bg);border:1px dashed var(--border);color:var(--text);padding:10px 12px;font-family:var(--mono);font-size:12px;">
         <input type="email" name="email" placeholder="Ваш Email" data-i18n-ph="order.email" required maxlength="80" style="flex:1;background:var(--bg);border:1px dashed var(--border);color:var(--text);padding:10px 12px;font-family:var(--mono);font-size:12px;">
       </div>
@@ -1014,7 +1018,7 @@
   <div class="lookbook-grid" id="lookbookGrid"></div>
   <div class="lookbook-grid" id="dvoryGrid" hidden></div>
   <div class="lookbook-grid" id="collabGrid" hidden></div>
-</section><section id="wall" hidden></section><section id="wall" hidden>
+</section><section id="wall" hidden>
   <div class="section-title" data-i18n="sec.wall">07 / СТЕНА ГОРОДА — WALL 11</div>
   <div class="wall-canvas paper" id="wallCanvas">
     <canvas class="wall-paint" id="wallPaint" aria-label="Тетрадный лист: рисуй ручкой или маркером"></canvas>
