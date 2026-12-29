@@ -278,15 +278,28 @@
       border-image-source: var(--wire); border-image-slice: 12; border-image-width: 7px; border-image-repeat: round;
       overflow: hidden; touch-action: none;
     }
-    /* фон стены — белый тетрадный лист в линейку (синие строки + красное поле слева) */
+    /* фон «Черновика» — двойной тетрадный лист в клетку: клетки 28×28 (синие линии) + красное поле слева;
+       высота в два раза больше (как будто два листа один за другим), между ними шов-перегиб (::after) */
     .wall-canvas.paper {
+      min-height: 840px;
       background-color: #fdfcf5;
       background-image:
         linear-gradient(90deg, transparent 0 41px, rgba(214,72,72,0.5) 41px 43px, transparent 43px),
-        repeating-linear-gradient(180deg, rgba(96,132,184,0.45) 0 1px, transparent 1px 28px);
-      background-size: 100% 100%, 100% 28px;
-      background-position: 0 0, 0 10px;
-      background-repeat: no-repeat, repeat;
+        repeating-linear-gradient(180deg, rgba(96,132,184,0.45) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(96,132,184,0.45) 0 1px, transparent 1px 28px);
+      background-size: 100% 100%, 100% 28px, 28px 100%;
+      background-position: 0 0, 0 10px, 2px 0;
+      background-repeat: no-repeat, repeat, repeat;
+    }
+    .wall-canvas.paper::after {
+      content: '';
+      position: absolute; left: 0; right: 0; top: 50%;
+      height: 12px; margin-top: -6px; z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(180deg,
+        rgba(0,0,0,0.18) 0, rgba(0,0,0,0.05) 3px,
+        #efece1 4px 8px,
+        rgba(0,0,0,0.05) 9px, rgba(0,0,0,0.18) 12px);
     }
     .wall-bg-11 {
       position: absolute; font-family: 'Oswald', sans-serif;
@@ -825,6 +838,9 @@
       .events-grid { grid-template-columns: 1fr; }
       .tv-model { display: none; }
       .wall-paint-bar, .wall-upload-bar, .wall-controls { padding: 10px 12px; gap: 10px; }
+      /* лист «Черновика» стал длинным (два листа): справа узкая полоса, за которую страница листается пальцем */
+      .wall-canvas { touch-action: auto; }
+      .wall-paint { right: 28px; width: auto; }
       .swatches { gap: 6px; }
       .swatch { width: 22px; height: 22px; }
       .look-tag { font-size: 10px; }
@@ -859,7 +875,7 @@
   ]}
   </script>
 </head><body>
-<noscript><div style="padding:16px;background:#3a0d0d;color:#fff;font-family:monospace;font-size:12px;">Для работы магазина (каталог, корзина, стена, кассета, VHS) нужен JavaScript — включи его в браузере.</div></noscript>
+<noscript><div style="padding:16px;background:#3a0d0d;color:#fff;font-family:monospace;font-size:12px;">Для работы магазина (каталог, корзина, черновик, плеер) нужен JavaScript — включи его в браузере.</div></noscript>
 <header class="stitch-accent">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px;">
@@ -1019,9 +1035,9 @@
   <div class="lookbook-grid" id="dvoryGrid" hidden></div>
   <div class="lookbook-grid" id="collabGrid" hidden></div>
 </section><section id="wall" hidden>
-  <div class="section-title" data-i18n="sec.wall">07 / СТЕНА ГОРОДА — WALL 11</div>
+  <div class="section-title" data-i18n="sec.wall">07 / ЧЕРНОВИК — DRAFT</div>
   <div class="wall-canvas paper" id="wallCanvas">
-    <canvas class="wall-paint" id="wallPaint" aria-label="Тетрадный лист: рисуй ручкой или маркером"></canvas>
+    <canvas class="wall-paint" id="wallPaint" aria-label="Двойной тетрадный лист в клетку: рисуй ручкой или маркером"></canvas>
   </div>
   <div class="wall-paint-bar">
     <span class="wall-bar-label">РУЧКА / МАРКЕР:</span>

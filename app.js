@@ -59,7 +59,7 @@ I18N.ru = {
 'hero.slogan': 'Мы создаём — Ты носишь.', 'hero.btnDrop': 'Смотреть пакет ↓', 'hero.btnTape': 'Включить кассету ▶',
 'sec.catalog': '01 / КАТАЛОГ // ДОСТАВКА ПО ВСЕМУ МИРУ — ВЕСЬ ПАКЕТ',
 'sec.about': '02 / О НАС // СЫКТЫВКАР UNDERGROUND', 'sec.order': '03 / ОФОРМИТЬ ЗАКАЗ',
-'sec.archive': '04 / УЛИЧНЫЙ АРХИВ — LOOKBOOK', 'sec.wall': '07 / СТЕНА ГОРОДА — WALL 11',
+'sec.archive': '04 / УЛИЧНЫЙ АРХИВ — LOOKBOOK', 'sec.wall': '07 / ЧЕРНОВИК — DRAFT',
 'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ДВОРЫ 78', 'tab.collab': 'DRZ + TREND',
 'sec.tv': '05 / ВИДЕОДВОЙКА FUNAI — VHS',
 'sec.events': 'МЕРОПРИЯТИЯ — ГДЕ МЫ БЫЛИ (ДОП. АРХИВ)',
@@ -76,7 +76,7 @@ I18N.en = {
 'hero.slogan': 'We create — You wear.', 'hero.btnDrop': 'See the pack ↓', 'hero.btnTape': 'Play the tape ▶',
 'sec.catalog': '01 / CATALOG // WORLDWIDE SHIPPING — FULL PACK',
 'sec.about': '02 / ABOUT US // SYKTYVKAR UNDERGROUND', 'sec.order': '03 / PLACE AN ORDER',
-'sec.archive': '04 / STREET ARCHIVE — LOOKBOOK', 'sec.wall': '07 / CITY WALL — WALL 11',
+'sec.archive': '04 / STREET ARCHIVE — LOOKBOOK', 'sec.wall': '07 / DRAFT — NOTEBOOK',
 'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'YARDS 78', 'tab.collab': 'DRZ + TREND',
 'sec.tv': '05 / FUNAI TV-VCR COMBO — VHS',
 'sec.events': 'EVENTS — WHERE WE HAVE BEEN (EXTRA ARCHIVE)',
@@ -93,7 +93,7 @@ I18N.be = {
 'hero.slogan': 'Мы ствараем — Ты носіш.', 'hero.btnDrop': 'Глядзець пакет ↓', 'hero.btnTape': 'Уключыць касету ▶',
 'sec.catalog': '01 / КАТАЛОГ // ДАСТАЎКА ПА ЎСІМ СВЕЦЕ — УВЕСЬ ПАКЕТ',
 'sec.about': '02 / ПРА НАС // СЫКТЫЎКАР UNDERGROUND', 'sec.order': '03 / АФОРМІЦЬ ЗАКАЗ',
-'sec.archive': '04 / ВУЛІЧНЫ АРХІЎ — LOOKBOOK', 'sec.wall': '07 / СЦЯНА ГОРАДА — WALL 11',
+'sec.archive': '04 / ВУЛІЧНЫ АРХІЎ — LOOKBOOK', 'sec.wall': '07 / ЧАРНАВІК — DRAFT',
 'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ДВАРЫ 78', 'tab.collab': 'DRZ + TREND',
 'sec.tv': '05 / ВІДЭАПАРА FUNAI — VHS',
 'sec.events': 'МЕРАПРЫЕМСТВЫ — ДЗЕ МЫ БЫЛІ (ДАД. АРХІЎ)',
@@ -110,7 +110,7 @@ I18N.uk = {
 'hero.slogan': 'Ми створюємо — Ти носиш.', 'hero.btnDrop': 'Дивитися пакет ↓', 'hero.btnTape': 'Увімкнути касету ▶',
 'sec.catalog': '01 / КАТАЛОГ // ДОСТАВКА ПО ВСЬОМУ СВІТУ — УВЕСЬ ПАКЕТ',
 'sec.about': '02 / ПРО НАС // СИКТИВКАР UNDERGROUND', 'sec.order': '03 / ОФОРМИТИ ЗАМОВЛЕННЯ',
-'sec.archive': '04 / ВУЛИЧНИЙ АРХІВ — LOOKBOOK', 'sec.wall': '07 / СТІНА МІСТА — WALL 11',
+'sec.archive': '04 / ВУЛИЧНИЙ АРХІВ — LOOKBOOK', 'sec.wall': '07 / ЧЕРНЕТКА — DRAFT',
 'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ДВОРИ 78', 'tab.collab': 'DRZ + TREND',
 'sec.tv': '05 / ВІДЕОПАРА FUNAI — VHS',
 'sec.events': 'ЗАХОДИ — ДЕ МИ БУЛИ (ДОД. АРХІВ)',
@@ -127,7 +127,7 @@ I18N.ka = {
 'hero.slogan': 'ჩვენ ვქმნით — შენ ატარებ.', 'hero.btnDrop': 'პაკეტის ნახვა ↓', 'hero.btnTape': 'კასეტის ჩართვა ▶',
 'sec.catalog': '01 / კატალოგი // მიწოდება მთელ მსოფლიოში — მთელი პაკეტი',
 'sec.about': '02 / ჩვენ შესახებ // SYKTYVKAR UNDERGROUND', 'sec.order': '03 / შეკვეთის გაფორმება',
-'sec.archive': '04 / ქუჩის არქივი — LOOKBOOK', 'sec.wall': '07 / ქალაქის კედელი — WALL 11',
+'sec.archive': '04 / ქუჩის არქივი — LOOKBOOK', 'sec.wall': '07 / ესკიზი — DRAFT',
 'tab.lookbook': 'LOOKBOOK', 'tab.dvory': 'ეზოები 78', 'tab.collab': 'DRZ + TREND',
 'sec.tv': '05 / FUNAI TV-VCR — VHS',
 'sec.events': 'ღონისძიებები — სადაც ვიყავით (დამატ. არქივი)',
@@ -144,7 +144,7 @@ I18N.zh = {
 'hero.slogan': '我们创造 — 你来穿。', 'hero.btnDrop': '查看套装 ↓', 'hero.btnTape': '播放磁带 ▶',
 'sec.catalog': '01 / 目录 // 全球配送 — 全部套装',
 'sec.about': '02 / 关于我们 // 瑟克特夫卡尔 UNDERGROUND', 'sec.order': '03 / 提交订单',
-'sec.archive': '04 / 街头档案 — LOOKBOOK', 'sec.wall': '07 / 城市墙 — WALL 11',
+'sec.archive': '04 / 街头档案 — LOOKBOOK', 'sec.wall': '07 / 草稿 — DRAFT',
 'tab.lookbook': 'LOOKBOOK', 'tab.dvory': '78 号院', 'tab.collab': 'DRZ + TREND',
 'sec.tv': '05 / FUNAI 电视录像一体机 — VHS',
 'sec.events': '活动 — 我们去过的地方（额外档案）',
@@ -161,7 +161,7 @@ I18N.su = {
 'hero.slogan': '𒀭𒉌 𒉈𒂗 — 𒍣𒁕 𒈾', 'hero.btnDrop': '𒁕𒊑 𒈬𒍑 ↓', 'hero.btnTape': '𒂷 𒁕𒀀 ▶',
 'sec.catalog': '01 / 𒁕𒊑 — 𒆠𒂗𒂠',
 'sec.about': '02 / 𒈾𒈨 — SYKTYVKAR UNDERGROUND', 'sec.order': '03 / 𒁲𒁕 𒈬𒍑',
-'sec.archive': '04 / 𒌓𒁕 — LOOKBOOK', 'sec.wall': '07 / 𒂍𒁕 — WALL 11',
+'sec.archive': '04 / 𒌓𒁕 — LOOKBOOK', 'sec.wall': '07 / 𒁕𒀊 — DRAFT',
 'tab.lookbook': 'LOOKBOOK', 'tab.dvory': '𒂍 78', 'tab.collab': 'DRZ + TREND',
 'sec.tv': '05 / 𒂷 — FUNAI',
 'sec.events': '𒂍𒋗 — 𒆠 (𒌓𒁕)',
@@ -647,6 +647,7 @@ if (!b || !b.classList) continue;
 const set = b.getAttribute ? b.getAttribute('data-set') : '';
 b.classList.toggle('active', set === key);
 }
+wakeArchiveImages();
 return key;
 }
 function renderEvents() {
@@ -703,7 +704,7 @@ photoIndex = 0;
 showPhotoAt(photoIndex);
 openModal('photoModal');
 }
-/* ==== Стена: только кирпич + рисование баллоном/маркером (без регистрации, тегов и гифок) ==== */
+/* ==== Черновик (07): двойной тетрадный лист в клетку + рисование ручкой/маркером (без регистрации и тегов) ==== */
 const PAINT_LIMITS = { strokes: 60, points: 260 };
 let wallStrokes = [];
 let brushColor = '#1d4ed8';
@@ -831,7 +832,7 @@ html.setAttribute('data-theme', 'xray');
 }
 document.getElementById('xrayToggle').classList.toggle('active');
 }
-let secretUnlocked = false;   // код 11 — открыто всё «доп» (плеер, стена, архив файлов, мероприятия)
+let secretUnlocked = false;   // код 11 — открыто всё «доп» (плеер, черновик, архив файлов, мероприятия)
 let archiveUnlocked = false;  // любой другой код — открыт только уличный архив (lookbook)
 /* ==== Архив файлов: что играет в плеере (видео, музыка SIDE A/B, фото архива) ==== */
 /* ==== Архив файлов: что крутить в строке бумбокса (видео + фото архива) ==== */
@@ -1085,12 +1086,15 @@ screen.classList.toggle('boom-fs');
 }
 /* ---- отцепление бумбокса: по умолчанию стоит на месте в конце страницы; можно отцепить и утащить куда угодно ---- */
 let boomDrag = null;
+/* позиция отцепленного плеера живёт только до перезагрузки страницы: при открытии сайта (в том числе
+   на телефоне) плеер ВСЕГДА стоит на своём месте в конце страницы, пока его не отцепят заново */
+let boomPos = null;
 function boomSavedPos() {
-try {
-const raw = JSON.parse(localStorage.getItem('yw_boom_pos') || 'null');
-if (raw && typeof raw.x === 'number' && typeof raw.y === 'number') return raw;
-} catch (e) {}
-return null;
+return boomPos && typeof boomPos.x === 'number' && typeof boomPos.y === 'number' ? boomPos : null;
+}
+function setBoomPos(x, y) {
+boomPos = (typeof x === 'number' && typeof y === 'number' && isFinite(x) && isFinite(y))
+? { x: Math.round(x), y: Math.round(y) } : null;
 }
 function boomViewport() {
 const vw = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1024;
@@ -1127,7 +1131,7 @@ const dockBtn = document.getElementById('boomDockBtn');
 if (dockBtn) dockBtn.textContent = pos ? '⤒' : '⤓';
 }
 function dockBoom() {
-try { localStorage.removeItem('yw_boom_pos'); } catch (e) {}
+setBoomPos(null);
 applyBoomPos();
 }
 function toggleBoomDock() {
@@ -1137,7 +1141,7 @@ if (box.classList.contains('pinned')) { dockBoom(); return; }      // уже о�
 const v = boomViewport();
 const x = Math.max(8, Math.round((v.vw - v.w) / 2));
 const y = Math.max(8, Math.round(v.vh * 0.28));
-try { localStorage.setItem('yw_boom_pos', JSON.stringify({ x, y })); } catch (e) {}
+setBoomPos(x, y);
 applyBoomPos();
 }
 function initBoom() {
@@ -1150,6 +1154,8 @@ const btn = document.getElementById('boomMinBtn');
 if (btn) btn.textContent = '▴';
 }
 } catch (e) {}
+boomPos = null;
+try { localStorage.removeItem('yw_boom_pos'); } catch (e) {}   // старое сохранение больше не поднимает плеер наверх
 applyBoomPos();
 try {
 const v = localStorage.getItem('yw_boom_vol');
@@ -1204,7 +1210,7 @@ box.classList.remove('dragging');
 if (moved) {
 const r = box.getBoundingClientRect ? box.getBoundingClientRect() : { left: 0, top: 0 };
 const x = Math.round(r.left), y = Math.round(r.top);      // бумбокс fixed: координаты окна
-try { localStorage.setItem('yw_boom_pos', JSON.stringify({ x, y })); } catch (e) {}
+setBoomPos(x, y);
 applyBoomPos();
 } else if (box.classList.contains('pinned')) {
 dockBoom();                                  // клик по отцепленному бумбоксу — вернуть его на место
@@ -1275,9 +1281,34 @@ lbStage.addEventListener('touchcancel', lbReset, { passive: true });
 }
 /* ==== Служебный вход: код доступа ==== *//* ==== Служебный вход: код доступа ==== */
 /* любой введённый код открывает уличный архив (lookbook); код 11 открывает ещё и остальное:
-   видеодвойка, бобинник, стена города, архив файлов, мероприятия */
+   черновик, архив файлов, плеер, мероприятия */
 const SECRET_CODE = '11';
 const SECRET_IDS = ['files', 'boomboxBar', 'events', 'wall'];
+/* Safari (и телефон) не грузит lazy-фото внутри скрытых секций (hidden → display:none): после открытия
+   раздела они остаются пустыми, пока не откроешь лайтбокс. Поэтому, как только секция стала видна,
+   будим её фото: loading → eager + повторный src (пинок ленивому загрузчику WebKit). */
+function wakeLazyImages(root) {
+if (!root || typeof root.querySelectorAll !== 'function') return;
+const imgs = root.querySelectorAll('img[loading="lazy"]');
+for (let i = 0; i < imgs.length; i++) {
+const img = imgs[i];
+if (!img) continue;
+img.loading = 'eager';
+if (img.setAttribute) img.setAttribute('loading', 'eager');
+if (img.complete === false) {
+const src = (img.getAttribute ? img.getAttribute('src') : '') || img.src;
+if (src) img.src = src;
+}
+}
+}
+function wakeArchiveImages() {
+const arc = document.getElementById('archive');
+if (!arc || arc.hidden !== false) return;      // архив ещё закрыт — рано грузить
+Object.keys(ARCHIVE_TABS).forEach(k => {
+const grid = document.getElementById(ARCHIVE_TABS[k]);
+if (grid && grid.hidden === false) wakeLazyImages(grid);   // только видимая вкладка
+});
+}
 function applySecretState() {
 const arc = document.getElementById('archive');   // 04 / уличный архив (лукбук + Дворы 78 + DRZ + TREND)
 if (arc) arc.hidden = !(archiveUnlocked || secretUnlocked);
@@ -1290,6 +1321,8 @@ if (evLink) evLink.setAttribute('href', secretUnlocked ? '#events' : '#secret');
 const btn = document.getElementById('secretOpenBtn');
 if (btn) btn.style.display = secretUnlocked ? 'inline-block' : 'none';
 renderFilesList();
+wakeArchiveImages();
+if (secretUnlocked) wakeLazyImages(document.getElementById('eventsGrid'));
 if (secretUnlocked) sizePaintCanvas();
 }
 /* ==== Регистрация: код доступа можно ввести только после неё ==== */
@@ -1355,7 +1388,7 @@ if (v === SECRET_CODE) {
 secretUnlocked = true;
 archiveUnlocked = true;
 try { localStorage.setItem('yw_secret', '1'); localStorage.setItem('yw_archive', '1'); } catch (e) {}
-msg.textContent = 'Пароль введён верно — открыто всё: уличный архив, плеер, стена города, архив файлов и доп. архив.';
+msg.textContent = 'Пароль введён верно — открыто всё: уличный архив, плеер, черновик, архив файлов и доп. архив.';
 msg.className = 'code-msg ok';
 } else {
 secretUnlocked = false;
