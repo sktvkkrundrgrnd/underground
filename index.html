@@ -16,8 +16,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="alternate" type="text/plain" title="LLM-описание сайта" href="llms.txt">
   <meta name="theme-color" content="#0a0a0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="YOU WEAR">
   <style>
     :root {
       --bg: #0a0a0b;
@@ -368,6 +373,14 @@
     .reg-msg { font-family: var(--mono); font-size: 12px; color: var(--muted); }
     .reg-msg.ok { color: #22c55e; }
     .reg-msg.bad { color: #ef4444; }
+    /* аккаунт на сайте: вкладки «Вход / Регистрация» и строка вошедшего */
+    .auth-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .auth-tabs .filter-btn { padding: 7px 12px; font-size: 11px; }
+    .acc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
+    .acc-name { font-family: var(--mono); font-size: 13px; color: var(--text); }
+    /* окно «приложение для iOS» */
+    .ios-steps { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.7; padding-left: 18px; }
+    .ios-steps b { color: var(--text); }
     .tag-item {
       position: relative; z-index: 2; padding: 6px 12px;
       transition: transform 0.2s; user-select: none;
@@ -895,6 +908,7 @@
     <p data-i18n="hero.slogan">Мы создаём — Ты носишь.</p>
     <a class="btn" href="#catalog" data-i18n="hero.btnDrop">Смотреть пакет ↓</a>
     <a class="btn btn-ghost" href="https://github.com/sktvkkrundrgrnd/underground/releases/download/v1.1/underground11-1.1.apk" target="_blank" rel="noopener noreferrer">↓ Скачать приложение · Android</a>
+    <a class="btn btn-ghost" href="#" onclick="openIosApp();return false;">↓ Скачать приложение · iOS</a>
     <div class="yw-green" style="margin-top:14px;font-family:var(--mono);font-size:12px;">● LIVE PREVIEW // ПАКЕТ 01</div>
   </div>
 </header><section id="catalog">
@@ -990,16 +1004,31 @@
 </section><section id="secret">
   <div class="section-title" data-i18n="secret.title">SECRET ARCHIVE // СЛУЖЕБНЫЙ ВХОД</div>
   <div class="hero">
-    <p style="color:var(--muted);font-size:12px;">Служебное окно: сначала регистрация, потом поле кода. Любой код открывает уличный архив (lookbook, коллаборация DRZ + TREND, дворы 78). Код 11 открывает остальное — плеер в конце страницы, стену города, архив файлов и доп. архив (мероприятия).</p>
-    <!-- регистрация: код можно ввести только после неё -->
+    <p style="color:var(--muted);font-size:12px;">Служебное окно: сначала аккаунт (вход или регистрация), потом поле кода. Любой код открывает уличный архив (lookbook, коллаборация DRZ + TREND, дворы 78). Код 11 открывает остальное — плеер в конце страницы, стену города, архив файлов и доп. архив (мероприятия).</p>
+    <!-- аккаунт на сайте: вход и регистрация прямо здесь; код вводится только после входа -->
     <div class="reg-box" id="secretReg">
-      <p>РЕГИСТРАЦИЯ // код вводится только после регистрации. Данные остаются в этом браузере (localStorage) и никуда не отправляются.</p>
-      <div class="reg-row">
+      <p>АККАУНТ // вход и регистрация прямо на сайте. Логин, пароль и имя хранятся только в этом браузере (localStorage) и никуда не отправляются — это пропуск к коду, а не серверная защита.</p>
+      <div class="auth-tabs" id="authTabs">
+        <button class="filter-btn active" id="authTabLogin" onclick="authMode('login')">Вход</button>
+        <button class="filter-btn" id="authTabReg" onclick="authMode('reg')">Регистрация</button>
+      </div>
+      <div class="reg-row" id="authRowName" hidden>
         <input class="reg-input" id="regName" type="text" maxlength="40" placeholder="Имя или ник" aria-label="Имя или ник">
         <input class="reg-input" id="regContact" type="text" maxlength="60" placeholder="Telegram или телефон" aria-label="Telegram или телефон">
       </div>
-      <button class="btn" onclick="registerSecret()" style="justify-self:start;">Зарегистрироваться</button>
+      <div class="reg-row">
+        <input class="reg-input" id="authLogin" type="text" maxlength="24" placeholder="Логин" aria-label="Логин" autocomplete="username">
+        <input class="reg-input" id="authPass" type="password" maxlength="40" placeholder="Пароль" aria-label="Пароль" autocomplete="current-password" onkeydown="if (event.key === 'Enter') authSubmit()">
+      </div>
+      <button class="btn" id="authSubmitBtn" onclick="authSubmit()" style="justify-self:start;">Войти</button>
       <div class="reg-msg" id="regMsg"></div>
+    </div>
+    <div class="reg-box" id="secretAcc" hidden>
+      <p>АККАУНТ // вы вошли — код доступа открыт ниже.</p>
+      <div class="acc-row">
+        <span class="acc-name" id="accName"></span>
+        <button class="btn btn-ghost" onclick="authLogout()">Выйти</button>
+      </div>
     </div>
     <div class="code-box" id="secretCodeBox" hidden>
       <input class="code-input" id="secretCode" type="text" inputmode="numeric" maxlength="4" placeholder="• • • •" aria-label="Код доступа" disabled onkeydown="if (event.key === 'Enter') checkSecretCode()">
@@ -1145,6 +1174,27 @@
   </div>
 </div>
 
+<!-- Модалка «приложение для iOS» -->
+<div class="modal-backdrop" id="iosModalOverlay" onclick="closeModal('iosModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" aria-label="Закрыть" onclick="closeModal('iosModal')">✕</button>
+    <div class="section-title" style="margin-bottom:10px;">ПРИЛОЖЕНИЕ ДЛЯ iOS</div>
+    <p style="font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.6;">
+      Сайт ставится на iPhone и iPad как приложение — иконка на экране «Домой», запуск без адресной строки, офлайн-кэш.
+    </p>
+    <ol class="ios-steps" style="margin-top:10px;">
+      <li>Открой <b>underground11.ru</b> в <b>Safari</b> (именно Safari — в Chrome и Telegram установка на экран «Домой» не работает).</li>
+      <li>Нажми <b>«Поделиться»</b> (квадрат со стрелкой вверх).</li>
+      <li>Выбери <b>«На экран „Домой“»</b> → «Добавить».</li>
+      <li>Появится иконка <b>YOU WEAR</b> — как обычное приложение.</li>
+    </ol>
+    <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6;">
+      Нативная сборка для iPhone (SwiftUI + WKWebView, тот же код, что у Android-APK) собрана и проверена в симуляторе. Для установки на чужие iPhone нужна подпись Apple Developer Program и TestFlight — как только появится ссылка App Store / TestFlight, она встанет на место этой кнопки. Нужна сборка раньше — напиши в Telegram <b>@youwear</b>.
+    </p>
+    <a class="btn" href="https://t.me/youwear" target="_blank" rel="noopener noreferrer" style="margin-top:12px;">Написать в Telegram ↗</a>
+  </div>
+</div>
+
 <!-- Модалка корзины -->
 <div class="modal-backdrop" id="cartModalOverlay" onclick="closeModal('cartModal')">
   <div class="modal" onclick="event.stopPropagation()">
@@ -1176,6 +1226,7 @@
     <a href="https://t.me/youwear" target="_blank" rel="noopener noreferrer">Telegram: @youwear</a>
     <a href="https://vk.com/youwear11" target="_blank" rel="noopener noreferrer">VK: Сыктывкар Underground</a>
     <a href="https://github.com/sktvkkrundrgrnd/underground/releases/download/v1.1/underground11-1.1.apk" target="_blank" rel="noopener noreferrer">Скачать приложение (Android · APK)</a>
+    <a href="#" onclick="openIosApp();return false;">Скачать приложение (iOS)</a>
     <a href="tg.html">Приложение в Telegram ↗</a>
   </div>
   <div data-i18n="footer.line">YOU WEAR / СЫКТЫВКАР UNDERGROUND / СЫКТЫВКАР • ДОСТАВКА ПО ВСЕМУ МИРУ © 2026</div>

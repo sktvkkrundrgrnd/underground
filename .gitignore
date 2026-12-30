@@ -14,3 +14,5 @@ DEPLOY.md
 /*.jpg
 /*.jpeg
 /*.png
+# иконка сайта для экрана «Домой» на iPhone — в репо
+!/apple-touch-icon.png

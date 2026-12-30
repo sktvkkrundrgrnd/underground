@@ -1379,7 +1379,7 @@ const lb = document.getElementById('photoModalOverlay');
 if (lb && typeof lb.classList.contains === 'function' && lb.classList.contains('open')) {
 if (ev.key === 'ArrowRight') { if (typeof ev.preventDefault === 'function') ev.preventDefault(); stepPhoto(1); return; }
 if (ev.key === 'ArrowLeft') { if (typeof ev.preventDefault === 'function') ev.preventDefault(); stepPhoto(-1); return; }
-if (ev.key === 'Escape') { closeModal('photoModal'); return; }
+if (ev.key === 'Escape') { closeModal('photoModal'); closeModal('iosModal'); return; }
 return;
 }
 // 2) иначе — листание файлов в архиве видеодвойки
@@ -1475,56 +1475,183 @@ wakeArchiveImages();
 if (secretUnlocked) wakeLazyImages(document.getElementById('eventsGrid'));
 if (secretUnlocked) sizePaintCanvas();
 }
-/* ==== Регистрация: код доступа можно ввести только после неё ==== */
-const REG_LIMITS = { name: 40, contact: 60 };
+/* ==== Аккаунт на сайте: вход и регистрация прямо в браузере ====
+   Сервера нет: логин, хеш пароля и имя лежат в localStorage этого браузера
+   (yw_users — аккаунты, yw_session — кто вошёл). Это пропуск к полю кода,
+   а не защита: сам код тоже в исходнике (SECRET_CODE). */
+const REG_LIMITS = { name: 40, contact: 60, login: 24, pass: 40 };
+const USERS_KEY = 'yw_users';
+const SESSION_KEY = 'yw_session';
 let regUser = null;
-function loadReg() {
+let authRegMode = false;   // false — вход, true — регистрация
+function readUsers() {
 try {
-const raw = JSON.parse(localStorage.getItem('yw_reg') || 'null');
-if (raw && typeof raw.name === 'string' && raw.name.trim()) {
-return {
-name: raw.name.trim().slice(0, REG_LIMITS.name),
-contact: String(raw.contact || '').trim().slice(0, REG_LIMITS.contact)
-};
+const list = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+return Array.isArray(list) ? list.filter(u => u && typeof u.login === 'string') : [];
+} catch (e) { return []; }
+}
+function writeUsers(list) {
+try { localStorage.setItem(USERS_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function authSalt() {
+return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+/* хеш пароля: соль + 3 раунда FNV-1a (синхронно, без сети). Не криптостойко —
+   но пароль никуда не уходит и в открытом виде не хранится. */
+function authHash(pass, salt) {
+let s = String(salt) + '\u0001' + String(pass);
+let out = '';
+for (let round = 0; round < 3; round++) {
+let h = 0x811c9dc5;
+for (let i = 0; i < s.length; i++) {
+h ^= s.charCodeAt(i);
+h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+}
+out += ('00000000' + h.toString(16)).slice(-8);
+s = out + ':' + String(salt);
+}
+return out;
+}
+function authKey(login) { return String(login || '').trim().toLowerCase(); }
+function authFind(login) {
+const key = authKey(login);
+const list = readUsers();
+for (let i = 0; i < list.length; i++) if (authKey(list[i].login) === key) return list[i];
+return null;
+}
+function authPublic(u) { return { login: u.login, name: u.name || u.login, contact: u.contact || '' }; }
+function authSessionSet(u) {
+regUser = authPublic(u);
+try {
+localStorage.setItem(SESSION_KEY, regUser.login);
+localStorage.setItem('yw_reg', JSON.stringify(regUser));
+} catch (e) {}
+}
+function loadReg() {
+let login = '';
+try { login = localStorage.getItem(SESSION_KEY) || ''; } catch (e) {}
+if (login) {
+const found = authFind(login);
+if (found) return authPublic(found);
+}
+/* старая версия сайта: регистрация без пароля (yw_reg) — переносим в аккаунты,
+   чтобы вход не слетел после обновления */
+try {
+const old = JSON.parse(localStorage.getItem('yw_reg') || 'null');
+if (old && typeof old.name === 'string' && old.name.trim()) {
+const name = old.name.trim().slice(0, REG_LIMITS.name);
+const contact = String(old.contact || '').trim().slice(0, REG_LIMITS.contact);
+let legacyLogin = name.replace(/\s+/g, '_').slice(0, REG_LIMITS.login) || ('user' + Date.now().toString(36));
+const taken = authFind(legacyLogin);
+if (taken && taken.hash) legacyLogin += '_' + Math.random().toString(36).slice(2, 5);
+const users = readUsers();
+const user = { login: legacyLogin, name: name, contact: contact, salt: '', hash: '', legacy: true, at: Date.now() };
+users.push(user);
+writeUsers(users);
+try { localStorage.setItem(SESSION_KEY, legacyLogin); } catch (e) {}
+return authPublic(user);
 }
 } catch (e) {}
 return null;
 }
-function regUI() {
+function authMsg(text, kind) {
+const msg = document.getElementById('regMsg');
+if (msg) { msg.textContent = text || ''; msg.className = 'reg-msg' + (kind ? ' ' + kind : ''); }
+}
+function authUI() {
 const regBox = document.getElementById('secretReg');
+const accBox = document.getElementById('secretAcc');
 const codeBox = document.getElementById('secretCodeBox');
 const inp = document.getElementById('secretCode');
+const accName = document.getElementById('accName');
 if (regBox) regBox.hidden = !!regUser;
+if (accBox) accBox.hidden = !regUser;
 if (codeBox) codeBox.hidden = !regUser;
 if (inp) inp.disabled = !regUser;
+if (accName) accName.textContent = regUser ? (regUser.name + ' // ' + regUser.login) : '';
+}
+function regUI() { authUI(); }   // старое имя — им пользуются initSecret и логика кода
+function authVal(id) {
+const el = document.getElementById(id);
+return String((el && el.value) || '').trim();
+}
+function authMode(mode) {
+authRegMode = mode === 'reg';
+const row = document.getElementById('authRowName');
+const btn = document.getElementById('authSubmitBtn');
+const tLogin = document.getElementById('authTabLogin');
+const tReg = document.getElementById('authTabReg');
+if (row) row.hidden = !authRegMode;
+if (btn) btn.textContent = authRegMode ? 'Зарегистрироваться' : 'Войти';
+if (tLogin) tLogin.classList[authRegMode ? 'remove' : 'add']('active');
+if (tReg) tReg.classList[authRegMode ? 'add' : 'remove']('active');
+authMsg('');
 }
 function registerSecret() {
-const nameEl = document.getElementById('regName');
-const contactEl = document.getElementById('regContact');
-const msg = document.getElementById('regMsg');
+const name = authVal('regName').slice(0, REG_LIMITS.name);
+const contact = authVal('regContact').slice(0, REG_LIMITS.contact);
+const login = authVal('authLogin').slice(0, REG_LIMITS.login);
+const pass = authVal('authPass').slice(0, REG_LIMITS.pass);
+if (name.length < 2) { authMsg('Напиши имя или ник — хотя бы 2 символа.', 'bad'); return null; }
+if (contact.length < 3) { authMsg('Оставь Telegram или телефон для связи.', 'bad'); return null; }
+if (login.length < 3) { authMsg('Логин — минимум 3 символа (буквы, цифры, точка, дефис).', 'bad'); return null; }
+if (/\s/.test(login)) { authMsg('В логине не должно быть пробелов.', 'bad'); return null; }
+if (pass.length < 4) { authMsg('Пароль — минимум 4 символа.', 'bad'); return null; }
+if (authFind(login)) { authMsg('Такой логин уже занят — выбери другой или войди.', 'bad'); return null; }
+const users = readUsers();
+const salt = authSalt();
+const user = { login: login, name: name, contact: contact, salt: salt, hash: authHash(pass, salt), at: Date.now() };
+users.push(user);
+writeUsers(users);
+authSessionSet(user);
+authMsg('Аккаунт «' + login + '» создан — пароль остался в этом браузере.', 'ok');
+authUI();
 const smsg = document.getElementById('secretMsg');
-const name = String((nameEl && nameEl.value) || '').trim().slice(0, REG_LIMITS.name);
-const contact = String((contactEl && contactEl.value) || '').trim().slice(0, REG_LIMITS.contact);
-const fail = (t) => { if (msg) { msg.textContent = t; msg.className = 'reg-msg bad'; } };
-if (name.length < 2) { fail('Напиши имя или ник — хотя бы 2 символа.'); return; }
-if (contact.length < 3) { fail('Оставь Telegram или телефон для связи.'); return; }
-regUser = { name: name, contact: contact };
-try { localStorage.setItem('yw_reg', JSON.stringify(regUser)); } catch (e) {}
-if (msg) { msg.textContent = ''; msg.className = 'reg-msg'; }
-regUI();
-if (smsg) {
-smsg.textContent = 'Регистрация пройдена: ' + name + '. Теперь введи код доступа.';
-smsg.className = 'code-msg ok';
-}
+if (smsg) { smsg.textContent = 'Регистрация пройдена: ' + name + '. Теперь введи код доступа.'; smsg.className = 'code-msg ok'; }
 const inp = document.getElementById('secretCode');
 if (inp && typeof inp.focus === 'function') inp.focus();
+return user;
+}
+function loginSecret() {
+const login = authVal('authLogin').slice(0, REG_LIMITS.login);
+const pass = authVal('authPass').slice(0, REG_LIMITS.pass);
+if (login.length < 3) { authMsg('Напиши логин — минимум 3 символа.', 'bad'); return null; }
+const user = authFind(login);
+if (!user) { authMsg('Такого логина нет — нажми «Регистрация».', 'bad'); return null; }
+if (user.legacy || !user.hash) { authMsg('Это старый аккаунт без пароля — зарегистрируйся заново.', 'bad'); return null; }
+if (authHash(pass, user.salt) !== user.hash) { authMsg('Неверный пароль.', 'bad'); return null; }
+authSessionSet(user);
+authMsg('Вход выполнен: ' + user.login + '.', 'ok');
+authUI();
+const smsg = document.getElementById('secretMsg');
+if (smsg) { smsg.textContent = 'Вход выполнен: ' + (user.name || user.login) + '. Теперь введи код доступа.'; smsg.className = 'code-msg ok'; }
+const inp = document.getElementById('secretCode');
+if (inp && typeof inp.focus === 'function') inp.focus();
+return user;
+}
+function authSubmit() { return authRegMode ? registerSecret() : loginSecret(); }
+function authLogout() {
+regUser = null;
+secretUnlocked = false;
+archiveUnlocked = false;
+try {
+localStorage.removeItem(SESSION_KEY);
+localStorage.removeItem('yw_reg');
+localStorage.removeItem('yw_secret');
+localStorage.removeItem('yw_archive');
+} catch (e) {}
+authMsg('');
+authUI();
+const smsg = document.getElementById('secretMsg');
+if (smsg) { smsg.textContent = 'Вы вышли из аккаунта — код доступа снова закрыт.'; smsg.className = 'code-msg bad'; }
+applySecretState();
 }
 function checkSecretCode() {
 const inp = document.getElementById('secretCode');
 const msg = document.getElementById('secretMsg');
 if (!inp || !msg) return;
 if (!regUser) {
-msg.textContent = 'Код можно ввести только после регистрации — заполни имя и Telegram/телефон выше.';
+msg.textContent = 'Код можно ввести только после регистрации или входа — заполни аккаунт выше.';
 msg.className = 'code-msg bad';
 return;
 }
@@ -1555,8 +1682,18 @@ try {
 if (localStorage.getItem('yw_secret') === '1') { secretUnlocked = true; archiveUnlocked = true; }
 else if (localStorage.getItem('yw_archive') === '1') archiveUnlocked = true;
 } catch (e) {}
+authMode('login');
+if (regUser) { authMsg(''); }
 regUI();
 applySecretState();
+}
+/* ==== Кнопка «Скачать приложение · iOS»: пока нативная сборка не в App Store,
+   открываем окно с установкой сайта на экран «Домой». Появится ссылка
+   App Store / TestFlight — вписать её в IOS_APP_URL, и кнопка откроет её сразу. ==== */
+const IOS_APP_URL = '';
+function openIosApp() {
+if (IOS_APP_URL) { window.open(IOS_APP_URL, '_blank', 'noopener'); return; }
+openModal('iosModal');
 }
 renderProducts();
 renderLookbook();
