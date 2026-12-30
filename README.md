@@ -19,7 +19,7 @@
 - `vendor/perfect-freehand.js` — движок штриха для «Черновика» (perfect-freehand 1.2.3, MIT, локальная копия — CDN нельзя из-за CSP)
 - `sw.js`, `manifest.json`, `icon.svg`, `_headers`, `robots.txt`, `sitemap.xml`, `404.html`, `llms.txt`
 - `media/` — фото товаров, lookbook, аудио, видео
-- `download/` — APK приложения (`underground11-1.1.apk`, Android 7+); ссылки на него — в шапке (кнопка «Скачать приложение · Android») и в футере
+- APK приложения — GitHub Release `v1.1` (ссылка в шапке кнопкой «↓ Скачать приложение · Android» и в футере)
 - Оплаты на сайте нет: форма/корзина копируют текст заказа и открывают Telegram; оплата — в чате с админом (Telegram @youwear или VK)
 - `_tools/` — дев-инструменты (на хостинг не заливать)
 
