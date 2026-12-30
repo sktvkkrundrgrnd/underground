@@ -2,10 +2,11 @@
    - оболочка (html/js/json/icon) — сеть → кэш
    - картинки — cache-first + обновление в фоне
    - аудио/видео — не перехватываем (нужны Range-запросы) */
-const CACHE = 'yw-cache-v18';
+const CACHE = 'yw-cache-v19';
 const SHELL = ['./', 'index.html', 'i18n-extra.js', 'vendor/perfect-freehand.js', 'tg.html', 'app.js', 'manifest.json', 'icon.svg'];
 const MEDIA_RE = /\.(jpg|jpeg|png|webp|gif|svg|ico)$/i;
 const STREAM_RE = /\.(mp4|mov|m4v|mp3|m4a|aac|ogg|wav)$/i;
+const DOWNLOAD_RE = /\.(apk|zip|dmg|exe|msi)$/i;
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -31,6 +32,7 @@ self.addEventListener('fetch', e => {
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== self.location.origin) return;   // google fonts и прочее — напрямую
   if (STREAM_RE.test(url.pathname)) return;          // видео/аудио — напрямую
+  if (DOWNLOAD_RE.test(url.pathname)) return;        // apk/zip — напрямую, в кэш не кладём
 
   // Навигация: сеть → кэш index.html
   if (req.mode === 'navigate') {
